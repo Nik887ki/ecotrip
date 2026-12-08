@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoTrip – Dein Ausflug. Dein Budget. Dein Fussabdruck.</title>
+  <!-- EcoTrip Logo als Browser-Tab Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23eaf8ee'/%3E%3Cpath d='M32 62 C18 48 22 26 42 18 C52 34 46 50 32 62 Z' fill='none' stroke='%23638c52' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M42 18 C36 35 34 48 32 62' fill='none' stroke='%23638c52' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M32 62 C44 48 58 46 72 34 L63 32 L78 26 L77 42 L72 34' fill='none' stroke='%23638c52' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M42 74 C58 72 70 60 76 44' fill='none' stroke='%23638c52' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-mint: #eaf8ee;
+      --dark-green: #0c2a18;
+      --accent-lime: #a7f46a;
+      --accent-yellow: #ffd952;
+      --accent-blue: #7dd3fc;
+      --accent-coral: #ff7a6b;
+      --leaf-green: #638c52;
+    }
+
+    body {
+      background-color: var(--bg-mint);
+      color: var(--dark-green);
+      font-family: "Javanese Text", "Georgia", "Times New Roman", serif;
+      overflow-x: hidden;
+    }
+
+    /* Magic-Spoon-inspirierte Karten & harte Konturen */
+    .ms-card {
+      background-color: #ffffff;
+      border: 2.5px solid var(--dark-green);
+      border-radius: 1.5rem;
+      box-shadow: 5px 5px 0px var(--dark-green);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .ms-card-tilt-left {
+      transform: rotate(-1.2deg);
+    }
+    .ms-card-tilt-right {
+      transform: rotate(1.2deg);
+    }
+    .ms-card:hover {
+      transform: rotate(0deg) translateY(-5px);
+      box-shadow: 8px 8px 0px var(--dark-green);
+    }
+
+    .ms-pill {
+      border: 2px solid var(--dark-green);
+      border-radius: 9999px;
+      box-shadow: 3px 3px 0px var(--dark-green);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .ms-pill:hover {
+      transform: translate(-1px, -2px);
+      box-shadow: 5px 5px 0px var(--dark-green);
+    }
+
+    .ms-pill:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--dark-green);
+    }
+
+    /* Schräges "Dein Budget." Highlight */
+    .budget-highlight {
+      display: inline-block;
+      background-color: var(--accent-lime);
+      border: 2.5px solid var(--dark-green);
+      border-radius: 1rem;
+      padding: 0.1rem 1rem 0.25rem 1rem;
+      box-shadow: 5px 5px 0px var(--dark-green);
+      transform: rotate(-2.2deg);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .budget-highlight:hover {
+      transform: rotate(0deg) scale(1.03);
+    }
+
+    /* Heisses Angebot Badge: schräg, wird beim Hover gerade */
+    .hot-offer-badge {
+      transform: rotate(6deg);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+    }
+    .hot-offer-wrapper:hover .hot-offer-badge,
+    .hot-offer-badge:hover {
+      transform: rotate(0deg) scale(1.05);
+      box-shadow: 5px 5px 0px var(--dark-green);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 10px;
+      background: #ffffff;
+      border: 2px solid var(--dark-green);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-yellow);
+      border: 2.5px solid var(--dark-green);
+      box-shadow: 2px 2px 0px var(--dark-green);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-yellow);
+      border: 2.5px solid var(--dark-green);
+      box-shadow: 2px 2px 0px var(--dark-green);
+      cursor: pointer;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      background-color: rgba(12, 42, 24, 0.65);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#a7f46a] selection:text-[#0c2a18]">
+
+  <!-- HEADER: EcoTrip Logo ganz links am Rand, Navigation mittig, Sprachen & Merkliste ganz rechts am Rand -->
+  <header class="sticky top-0 z-40 bg-[#eaf8ee]/95 backdrop-blur-md border-b-2 border-[#0c2a18] w-full">
+    <div class="w-full px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Linker Seitenrand: EcoTrip Logo & Name -->
+      <a href="#top" class="flex items-center gap-3 group shrink-0">
+        <div class="w-11 h-11 rounded-2xl bg-white border-2 border-[#0c2a18] shadow-[3px_3px_0px_#0c2a18] flex items-center justify-center group-hover:rotate-[-4deg] transition-transform">
+          <svg class="w-7 h-7" viewBox="0 0 100 100" fill="none">
+            <path d="M32 62 C18 48 22 26 42 18 C52 34 46 50 32 62 Z" stroke="#638c52" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M42 18 C36 35 34 48 32 62" stroke="#638c52" stroke-width="5" stroke-linecap="round"/>
+            <path d="M32 62 C44 48 58 46 72 34 L63 32 L78 26 L77 42 L72 34" stroke="#638c52" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M42 74 C58 72 70 60 76 44" stroke="#638c52" stroke-width="6.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="text-2xl font-bold tracking-tight">
+          <span class="text-[#0c2a18]">Eco</span><span class="text-[#2e7d32]">Trip</span>
+        </span>
+      </a>
+
+      <!-- Mitte: Navigation Links -->
+      <nav class="hidden lg:flex items-center justify-center gap-6 text-sm xl:text-base font-bold">
+        <a href="#plaene" data-i18n="navPlans" class="hover:text-[#2e7d32] transition-colors">Aktivitätspläne</a>
+        <a href="#rechner" data-i18n="navCalc" class="hover:text-[#2e7d32] transition-colors">CO₂-Rechner</a>
+        <a href="#vergleich" data-i18n="navWhy" class="hover:text-[#2e7d32] transition-colors">Warum EcoTrip?</a>
+        <a href="#preise" data-i18n="navPricing" class="hover:text-[#2e7d32] transition-colors">Freemium & Premium</a>
+      </nav>
+
+      <!-- Rechter Seitenrand: Sprachumschalter (DE / EN / FR / UK) & Merkliste -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto lg:ml-0">
+        <!-- Sprachwahl -->
+        <div class="flex items-center bg-white border-2 border-[#0c2a18] rounded-full p-0.5 shadow-[2px_2px_0px_#0c2a18]" role="group" aria-label="Sprache wählen">
+          <button onclick="setLanguage('de')" id="lang-btn-de" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#0c2a18] text-white cursor-pointer transition-colors">DE</button>
+          <button onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1 rounded-full text-xs font-bold text-[#0c2a18] hover:bg-[#eaf8ee] cursor-pointer transition-colors">EN</button>
+          <button onclick="setLanguage('fr')" id="lang-btn-fr" class="px-2.5 py-1 rounded-full text-xs font-bold text-[#0c2a18] hover:bg-[#eaf8ee] cursor-pointer transition-colors">FR</button>
+          <button onclick="setLanguage('uk')" id="lang-btn-uk" class="px-2.5 py-1 rounded-full text-xs font-bold text-[#0c2a18] hover:bg-[#eaf8ee] cursor-pointer transition-colors">UK</button>
+        </div>
+
+        <!-- Merkliste Button -->
+        <button onclick="openWishlistModal()" class="ms-pill bg-white px-3.5 sm:px-4 py-1.5 flex items-center gap-2 text-xs sm:text-sm font-bold cursor-pointer">
+          <span>❤️ <span data-i18n="navWishlist">Merkliste</span></span>
+          <span id="wishlist-count" class="bg-[#a7f46a] border border-[#0c2a18] rounded-full px-2 py-0.2 text-xs">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Zeile -->
+    <nav class="flex lg:hidden items-center justify-center gap-4 px-4 pb-2.5 text-xs sm:text-sm font-bold border-t border-[#0c2a18]/15 pt-2">
+      <a href="#plaene" data-i18n="navPlans" class="hover:text-[#2e7d32]">Aktivitätspläne</a>
+      <a href="#rechner" data-i18n="navCalc" class="hover:text-[#2e7d32]">CO₂-Rechner</a>
+      <a href="#vergleich" data-i18n="navWhy" class="hover:text-[#2e7d32]">Warum EcoTrip?</a>
+      <a href="#preise" data-i18n="navPricing" class="hover:text-[#2e7d32]">Freemium & Premium</a>
+    </nav>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="top" class="max-w-6xl mx-auto px-4 pt-12 pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <!-- Linke Spalte -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 ms-pill bg-[#ffd952] px-4 py-1.5 text-xs md:text-sm font-bold tracking-wide uppercase">
+          <span data-i18n="heroBadge">🌿 100% NACHHALTIG & BUDGETFREUNDLICH</span>
+        </div>
+
+        <h1 class="text-5xl sm:text-6xl font-bold leading-[1.08] tracking-tight">
+          <span data-i18n="heroTitle1">Dein Ausflug.</span><br />
+          <span data-i18n="heroTitle2" class="budget-highlight my-1">Dein Budget.</span><br />
+          <span data-i18n="heroTitle3">Dein Fussabdruck.</span>
+        </h1>
+
+        <p data-i18n="heroDesc" class="text-lg md:text-xl text-[#1c422b] max-w-xl leading-relaxed">
+          Schluss mit stundenlangem Suchen auf zehn verschiedenen Seiten: <strong>EcoTrip</strong> liefert dir fertige Schweizer & europäische Ausflugspläne, berechnet sofort den <strong>CO₂-Ausstoss</strong> und zeigt dir transparent die <strong>Gesamtkosten in CHF</strong>.
+        </p>
+
+        <div class="flex flex-wrap gap-4 pt-2">
+          <a href="#plaene" class="ms-pill bg-[#22a855] text-white px-6 py-3 text-base font-bold flex items-center gap-2">
+            <span data-i18n="heroBtnPlans">Pläne entdecken</span>
+            <span>🧭</span>
+          </a>
+          <a href="#rechner" class="ms-pill bg-white text-[#0c2a18] px-6 py-3 text-base font-bold flex items-center gap-2">
+            <span data-i18n="heroBtnCalc">CO₂ & Kosten berechnen</span>
+            <span>🧮</span>
+          </a>
+        </div>
+
+        <!-- Mini Badges -->
+        <div class="flex flex-wrap gap-3 pt-2 text-xs md:text-sm font-bold">
+          <span data-i18n="heroMini1" class="bg-white border-2 border-[#0c2a18] rounded-full px-3.5 py-1">🚆 ÖV- & Bahn-Fokus</span>
+          <span data-i18n="heroMini2" class="bg-white border-2 border-[#0c2a18] rounded-full px-3.5 py-1">💸 Volle CHF-Kostenkontrolle</span>
+          <span data-i18n="heroMini3" class="bg-white border-2 border-[#0c2a18] rounded-full px-3.5 py-1">👥 Für 1 bis 10 Personen</span>
+        </div>
+      </div>
+
+      <!-- Rechte Spalte: Top Heisses Angebot Karte -->
+      <div class="lg:col-span-5">
+        <div class="hot-offer-wrapper relative ms-card ms-card-tilt-right bg-[#7dd3fc] p-6 sm:p-7">
+          <!-- Schräges Heisses Angebot Badge (wird beim Hover gerade) -->
+          <div data-i18n="hotOfferBadge" class="hot-offer-badge absolute -top-4 right-4 bg-[#ffd952] border-2 border-[#0c2a18] rounded-full px-4 py-1 text-xs sm:text-sm font-bold shadow-[3px_3px_0px_#0c2a18] cursor-pointer">
+            🔥 HEISSES ANGEBOT • -78% CO₂
+          </div>
+
+          <div class="flex items-center justify-between gap-2 mb-3 mt-1">
+            <span data-i18n="hotOfferTagLeft" class="bg-white border-2 border-[#0c2a18] rounded-full px-3 py-0.5 text-xs font-bold">🔥 Top-Wochenendtipp</span>
+            <span data-i18n="hotOfferTagRight" class="bg-[#0c2a18] text-white rounded-full px-3 py-0.5 text-xs font-bold">Berge & See</span>
+          </div>
+
+          <h2 id="hero-offer-title" class="text-2xl sm:text-3xl font-bold mb-1">Oeschinensee & Panoramaweg</h2>
+          <p id="hero-offer-subtitle" class="text-sm text-[#0c2a18]/80 mb-5">Ab Bahnhof Kandersteg • ÖV-Anreise & Hütten-Picknick</p>
+
+          <!-- Personen-Schieberegler 1-10 -->
+          <div class="bg-white border-2 border-[#0c2a18] rounded-2xl p-4 mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <span data-i18n="heroSelectPersons" class="text-sm font-bold">👥 Personenanzahl wählen:</span>
+              <span id="hero-persons-label" class="bg-[#ffd952] border-2 border-[#0c2a18] rounded-lg px-2.5 py-0.5 text-xs font-bold">2 Personen</span>
+            </div>
+            <input id="hero-persons-slider" type="range" min="1" max="10" value="2" oninput="updateHeroOffer()" />
+            <div class="flex justify-between text-[11px] font-bold mt-1 text-[#0c2a18]/70">
+              <span data-i18n="pers1">1 Pers.</span>
+              <span data-i18n="pers5">5 Pers.</span>
+              <span data-i18n="pers10">10 Pers.</span>
+            </div>
+          </div>
+
+          <!-- Preis & CO2 Boxen -->
+          <div class="grid grid-cols-2 gap-3 mb-5">
+            <div class="bg-white border-2 border-[#0c2a18] rounded-2xl p-3.5 text-center">
+              <div data-i18n="totalPriceLabel" class="text-[11px] font-bold uppercase tracking-wider text-[#0c2a18]/70">Gesamtpreis</div>
+              <div id="hero-total-price" class="text-2xl sm:text-3xl font-bold text-[#0c2a18]">CHF 76.–</div>
+              <div id="hero-per-person" class="text-xs font-bold text-[#22a855]">CHF 38.– p.P.</div>
+            </div>
+            <div class="bg-white border-2 border-[#0c2a18] rounded-2xl p-3.5 text-center">
+              <div data-i18n="co2SavedLabel" class="text-[11px] font-bold uppercase tracking-wider text-[#0c2a18]/70">CO₂-Ersparnis</div>
+              <div id="hero-co2-saved" class="text-2xl sm:text-3xl font-bold text-[#22a855]">34 kg</div>
+              <div id="hero-co2-actual" class="text-xs font-bold text-[#0c2a18]/70">Nur 9.6 kg Ausstoss</div>
+            </div>
+          </div>
+
+          <button onclick="openTripModal('oeschinensee')" class="w-full ms-pill bg-[#0c2a18] text-[#a7f46a] py-3 px-5 font-bold text-base flex items-center justify-center gap-2 cursor-pointer">
+            <span data-i18n="heroOfferBtn">Kompletten Tagesablauf ansehen</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FERTIGE AKTIVITÄTSPLÄNE -->
+  <section id="plaene" class="max-w-6xl mx-auto px-4 py-14 border-t-2 border-[#0c2a18]">
+    <div class="text-center max-w-2xl mx-auto mb-8">
+      <div data-i18n="plansPill" class="inline-block ms-pill bg-[#a7f46a] px-4 py-1 text-xs font-bold uppercase tracking-wider mb-3">
+        ALL-IN-ONE AUSFLUGSPLÄNE
+      </div>
+      <h2 data-i18n="plansHeading" class="text-4xl sm:text-5xl font-bold mb-3">Fertige Trips mit CO₂- & CHF-Check</h2>
+      <p data-i18n="plansSubheading" class="text-base sm:text-lg text-[#1c422b]">
+        Wähle deine Region und Personenanzahl (1–10) – klicke auf einen Plan für den kompletten Tagesablauf und die 4er-Fotogalerie.
+      </p>
+    </div>
+
+    <!-- Filter & Globale Personenwahl -->
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-8 bg-white border-2 border-[#0c2a18] rounded-2xl p-4 shadow-[4px_4px_0px_#0c2a18]">
+      <!-- Filter Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button onclick="setFilter('alle')" id="btn-filter-alle" data-i18n="filterAll" class="ms-pill bg-[#0c2a18] text-white px-4 py-1.5 text-sm font-bold cursor-pointer">Alle</button>
+        <button onclick="setFilter('berge')" id="btn-filter-berge" data-i18n="filterMountains" class="ms-pill bg-[#eaf8ee] text-[#0c2a18] px-4 py-1.5 text-sm font-bold cursor-pointer">🏔️ Berge</button>
+        <button onclick="setFilter('natur')" id="btn-filter-natur" data-i18n="filterNature" class="ms-pill bg-[#eaf8ee] text-[#0c2a18] px-4 py-1.5 text-sm font-bold cursor-pointer">🌊 See & Natur</button>
+        <button onclick="setFilter('stadt')" id="btn-filter-stadt" data-i18n="filterCity" class="ms-pill bg-[#eaf8ee] text-[#0c2a18] px-4 py-1.5 text-sm font-bold cursor-pointer">🏛️ Stadt</button>
+      </div>
+
+      <!-- Personenauswahl 1 bis 10 -->
+      <div class="flex items-center gap-3">
+        <label for="plans-persons" data-i18n="plansPersonsLabel" class="text-sm font-bold">👥 Personen:</label>
+        <select id="plans-persons" onchange="renderTrips()" class="bg-[#ffd952] border-2 border-[#0c2a18] rounded-xl px-3 py-1.5 text-sm font-bold cursor-pointer">
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Trip Karten Grid -->
+    <div id="trips-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+  </section>
+
+  <!-- INTERAKTIVER CO2- & KOSTENRECHNER -->
+  <section id="rechner" class="max-w-6xl mx-auto px-4 py-16 border-t-2 border-[#0c2a18]">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <div data-i18n="calcPill" class="inline-block ms-pill bg-[#ffd952] px-4 py-1 text-xs font-bold uppercase tracking-wider mb-3">
+        TRANSPARENZ-CHECK
+      </div>
+      <h2 data-i18n="calcHeading" class="text-4xl sm:text-5xl font-bold mb-3">Interaktiver CO₂- & Kostenrechner</h2>
+      <p data-i18n="calcSubheading" class="text-base sm:text-lg text-[#1c422b]">
+        Vergleiche live, wie viel Geld (CHF) und CO₂ du mit <strong>EcoTrip & ÖV</strong> gegenüber einer klassischen Autofahrt sparst.
+      </p>
+    </div>
+
+    <div class="ms-card p-6 sm:p-8">
+      <!-- 4 Regler & Auswahlfelder -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <!-- 1. Distanz Schieberegler -->
+        <div class="bg-[#eaf8ee] border-2 border-[#0c2a18] rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span data-i18n="calcDistTitle" class="text-xs font-bold uppercase">🚆 Distanz (Hin & Zurück)</span>
+            <span id="calc-dist-label" class="bg-[#ffd952] border-2 border-[#0c2a18] rounded-lg px-2 py-0.5 text-xs font-bold">180 km</span>
+          </div>
+          <input id="calc-dist" type="range" min="20" max="1200" step="10" value="180" oninput="calculateTrip()" />
+          <div class="flex justify-between text-[11px] font-bold mt-1.5 text-[#0c2a18]/70">
+            <span>20 km</span>
+            <span>600 km</span>
+            <span>1200 km</span>
+          </div>
+        </div>
+
+        <!-- 2. Personen Schieberegler (1-10) -->
+        <div class="bg-[#eaf8ee] border-2 border-[#0c2a18] rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span data-i18n="calcPersTitle" class="text-xs font-bold uppercase">👥 Personen (1–10)</span>
+            <span id="calc-pers-label" class="bg-[#ffd952] border-2 border-[#0c2a18] rounded-lg px-2 py-0.5 text-xs font-bold">4 Pers.</span>
+          </div>
+          <input id="calc-pers" type="range" min="1" max="10" step="1" value="4" oninput="calculateTrip()" />
+          <div class="flex justify-between text-[11px] font-bold mt-1.5 text-[#0c2a18]/70">
+            <span data-i18n="pers1">1 Pers.</span>
+            <span data-i18n="pers5">5 Pers.</span>
+            <span data-i18n="pers10">10 Pers.</span>
+          </div>
+        </div>
+
+        <!-- 3. Unterkunftsmöglichkeiten (ohne Nächte) -->
+        <div class="bg-[#eaf8ee] border-2 border-[#0c2a18] rounded-2xl p-4">
+          <label for="calc-stay" data-i18n="calcStayTitle" class="block text-xs font-bold uppercase mb-3">🏕️ Unterkunftsmöglichkeit</label>
+          <select id="calc-stay" onchange="calculateTrip()" class="w-full bg-white border-2 border-[#0c2a18] rounded-xl px-3 py-2 text-sm font-bold cursor-pointer">
+            <option value="0" data-i18n="stay0">Tagesausflug (Keine Übernachtung)</option>
+            <option value="18" data-i18n="stay18">Zelt / Campingplatz</option>
+            <option value="28" data-i18n="stay28">Camper / Van-Stellplatz</option>
+            <option value="35" data-i18n="stay35">SAC-Berghütte / Matratzenlager</option>
+            <option value="45" selected data-i18n="stay45">Eco-Hostel / Jugendherberge</option>
+            <option value="65" data-i18n="stay65">Ferienhaus / Chalet (geteilt)</option>
+            <option value="95" data-i18n="stay95">Nachhaltiges Eco-Hotel</option>
+          </select>
+        </div>
+
+        <!-- 4. Verpflegung -->
+        <div class="bg-[#eaf8ee] border-2 border-[#0c2a18] rounded-2xl p-4">
+          <label for="calc-food" data-i18n="calcFoodTitle" class="block text-xs font-bold uppercase mb-3">🥪 Verpflegung</label>
+          <select id="calc-food" onchange="calculateTrip()" class="w-full bg-white border-2 border-[#0c2a18] rounded-xl px-3 py-2 text-sm font-bold cursor-pointer">
+            <option value="14" selected data-i18n="food14">Rucksack-Picknick (Lokal)</option>
+            <option value="38" data-i18n="food38">Lokales Restaurant / Beizli</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Vergleichskarten: EcoTrip & ÖV vs. Auto -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- EcoTrip & ÖV -->
+        <div class="bg-[#a7f46a] border-2 border-[#0c2a18] rounded-3xl p-6 shadow-[4px_4px_0px_#0c2a18]">
+          <div class="flex items-center justify-between mb-4">
+            <span data-i18n="ecoBoxBadge" class="bg-[#0c2a18] text-white rounded-full px-3.5 py-1 text-xs font-bold">🌿 MIT ECOTRIP & ÖV</span>
+            <span id="calc-co2-percent" class="bg-white border-2 border-[#0c2a18] rounded-full px-3 py-0.5 text-xs font-bold">-76% CO₂</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="bg-white border-2 border-[#0c2a18] rounded-2xl p-4">
+              <div data-i18n="totalCostSmall" class="text-xs font-bold text-[#0c2a18]/70">Gesamtkosten</div>
+              <div id="eco-cost-total" class="text-3xl font-bold">CHF 312.–</div>
+              <div id="eco-cost-pp" class="text-xs font-bold text-[#22a855]">CHF 78.– p.P.</div>
+            </div>
+            <div class="bg-white border-2 border-[#0c2a18] rounded-2xl p-4">
+              <div data-i18n="co2EmissionSmall" class="text-xs font-bold text-[#0c2a18]/70">CO₂-Ausstoss</div>
+              <div id="eco-co2-total" class="text-3xl font-bold text-[#22a855]">10.8 kg</div>
+              <div data-i18n="ecoTransitSub" class="text-xs font-bold text-[#0c2a18]/70">SBB / PostAuto & lokal</div>
+            </div>
+          </div>
+
+          <div class="bg-white border-2 border-[#0c2a18] rounded-2xl p-3.5 text-sm font-bold flex items-center gap-2.5">
+            <span>🌳</span>
+            <span id="eco-tree-info">Du sparst 34.9 kg CO₂ – das entspricht der Jahresleistung von ca. 4 Bäumen!</span>
+          </div>
+        </div>
+
+        <!-- Klassisch mit dem Auto -->
+        <div class="bg-[#ff7a6b] border-2 border-[#0c2a18] rounded-3xl p-6 shadow-[4px_4px_0px_#0c2a18]">
+          <div class="flex items-center justify-between mb-4">
+            <span data-i18n="carBoxBadge" class="bg-[#0c2a18] text-white rounded-full px-3.5 py-1 text-xs font-bold">🚗 KLASSISCH MIT DEM AUTO</span>
+            <span data-i18n="carBoxRef" class="bg-white border-2 border-[#0c2a18] rounded-full px-3 py-0.5 text-xs font-bold">Vergleichswert</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="bg-white border-2 border-[#0c2a18] rounded-2xl p-4">
+              <div data-i18n="totalCostSmall" class="text-xs font-bold text-[#0c2a18]/70">Gesamtkosten</div>
+              <div id="car-cost-total" class="text-3xl font-bold">CHF 378.–</div>
+              <div id="car-cost-pp" class="text-xs font-bold text-[#0c2a18]/70">CHF 95.– p.P.</div>
+            </div>
+            <div class="bg-white border-2 border-[#0c2a18] rounded-2xl p-4">
+              <div data-i18n="co2EmissionSmall" class="text-xs font-bold text-[#0c2a18]/70">CO₂-Ausstoss</div>
+              <div id="car-co2-total" class="text-3xl font-bold text-[#b91c1c]">45.7 kg</div>
+              <div data-i18n="carFuelSub" class="text-xs font-bold text-[#0c2a18]/70">Benzin/Diesel + Parkplatz</div>
+            </div>
+          </div>
+
+          <div class="bg-white border-2 border-[#0c2a18] rounded-2xl p-3.5 text-sm font-bold flex items-center gap-2.5">
+            <span>💡</span>
+            <span id="eco-money-info">Mit EcoTrip & ÖV sparst du auf diesem Trip rund CHF 66.– für deine Reisekasse!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERGLEICHSTABELLE MIT BLAUEM FRAGEZEICHEN-BADGE -->
+  <section id="vergleich" class="bg-[#f4f1bb] border-y-2 border-[#0c2a18] py-16 px-4">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <!-- Blaues Fragezeichen-Badge -->
+        <div class="inline-flex items-center gap-2 ms-pill bg-[#7dd3fc] px-4 py-1 text-xs font-bold uppercase tracking-wider mb-3">
+          <span class="w-5 h-5 rounded-full bg-[#0c2a18] text-[#7dd3fc] inline-flex items-center justify-center text-xs font-bold">?</span>
+          <span data-i18n="compPill">WARUM ECOTRIP?</span>
+        </div>
+        <h2 data-i18n="compHeading" class="text-4xl sm:text-5xl font-bold mb-3">EcoTrip vs. Klassische Buchungsportale</h2>
+        <p data-i18n="compSubheading" class="text-base sm:text-lg text-[#1c422b]">
+          Warum wir nicht einfach nur Hotels auflisten, sondern komplette Erlebnisse planen.
+        </p>
+      </div>
+
+      <div class="ms-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#0c2a18] text-white">
+                <th data-i18n="compCol1" class="p-4 sm:p-5 text-base font-bold">Funktion / Vorteil</th>
+                <th class="p-4 sm:p-5 text-base font-bold bg-[#a7f46a] text-[#0c2a18] text-center border-x-2 border-[#0c2a18]">🌿 EcoTrip</th>
+                <th data-i18n="compCol3" class="p-4 sm:p-5 text-base font-bold text-center">Standard-Portale</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y-2 divide-[#0c2a18] text-sm sm:text-base font-bold">
+              <tr>
+                <td data-i18n="compRow1" class="p-4 sm:p-5">Echtzeit CO₂-Transparenz (ÖV vs. Auto)</td>
+                <td class="p-4 sm:p-5 bg-[#eaf8ee] text-center border-x-2 border-[#0c2a18]">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#22a855] text-white border-2 border-[#0c2a18]">✓</span>
+                </td>
+                <td class="p-4 sm:p-5 text-center">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#ff7a6b] text-[#0c2a18] border-2 border-[#0c2a18]">✕</span>
+                </td>
+              </tr>
+              <tr>
+                <td data-i18n="compRow2" class="p-4 sm:p-5">Fertige Tagesaktivitäten & Wanderpläne</td>
+                <td class="p-4 sm:p-5 bg-[#eaf8ee] text-center border-x-2 border-[#0c2a18]">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#22a855] text-white border-2 border-[#0c2a18]">✓</span>
+                </td>
+                <td class="p-4 sm:p-5 text-center">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#ff7a6b] text-[#0c2a18] border-2 border-[#0c2a18]">✕</span>
+                </td>
+              </tr>
+              <tr>
+                <td data-i18n="compRow3" class="p-4 sm:p-5">Fokus auf kleines Budget (CHF-Gesamtpreis)</td>
+                <td class="p-4 sm:p-5 bg-[#eaf8ee] text-center border-x-2 border-[#0c2a18]">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#22a855] text-white border-2 border-[#0c2a18]">✓</span>
+                </td>
+                <td data-i18n="compRow3Other" class="p-4 sm:p-5 text-center text-xs sm:text-sm text-[#0c2a18]/75">Oft versteckte Gebühren</td>
+              </tr>
+              <tr>
+                <td data-i18n="compRow4" class="p-4 sm:p-5">ÖV-Routen-Optimierung bis zum Startpunkt</td>
+                <td class="p-4 sm:p-5 bg-[#eaf8ee] text-center border-x-2 border-[#0c2a18]">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#22a855] text-white border-2 border-[#0c2a18]">✓</span>
+                </td>
+                <td class="p-4 sm:p-5 text-center">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#ff7a6b] text-[#0c2a18] border-2 border-[#0c2a18]">✕</span>
+                </td>
+              </tr>
+              <tr>
+                <td data-i18n="compRow5" class="p-4 sm:p-5">Persönliche Online-Beratung für Gruppen</td>
+                <td class="p-4 sm:p-5 bg-[#eaf8ee] text-center border-x-2 border-[#0c2a18]">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#22a855] text-white border-2 border-[#0c2a18]">✓</span>
+                </td>
+                <td class="p-4 sm:p-5 text-center">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#ff7a6b] text-[#0c2a18] border-2 border-[#0c2a18]">✕</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FREEMIUM & PREMIUM BEREICH -->
+  <section id="preise" class="max-w-5xl mx-auto px-4 py-16">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <div data-i18n="pricePill" class="inline-block ms-pill bg-[#a7f46a] px-4 py-1 text-xs font-bold uppercase tracking-wider mb-3">
+        FREEMIUM-MODELL
+      </div>
+      <h2 data-i18n="priceHeading" class="text-4xl sm:text-5xl font-bold mb-3">Starte gratis oder hol dir Premium</h2>
+      <p data-i18n="priceSubheading" class="text-base sm:text-lg text-[#1c422b]">
+        Unsere Grundfunktionen sind kostenlos – und für massgeschneiderte Trips gibt es persönliche Online-Beratung.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+      <!-- Basis Plan -->
+      <div class="ms-card ms-card-tilt-left p-7 flex flex-col justify-between">
+        <div>
+          <span data-i18n="basicBadge" class="inline-block bg-[#eaf8ee] border-2 border-[#0c2a18] rounded-full px-3.5 py-0.5 text-xs font-bold mb-4">ECOTRIP BASIS</span>
+          <div class="flex items-baseline gap-2 mb-3">
+            <span class="text-4xl sm:text-5xl font-bold">CHF 0.–</span>
+            <span data-i18n="perMonth" class="text-sm text-[#0c2a18]/75">/ Monat</span>
+          </div>
+          <p data-i18n="basicDesc" class="text-sm sm:text-base text-[#1c422b] mb-6">
+            Alles, was du für spontane, klimafreundliche Tages- und Wochenendtrips brauchst.
+          </p>
+
+          <ul class="space-y-3 text-sm sm:text-base font-bold mb-8">
+            <li class="flex items-center gap-2.5"><span class="text-[#22a855]">✔</span> <span data-i18n="basicF1">Basis-Ausflugsideen & Tagespläne</span></li>
+            <li class="flex items-center gap-2.5"><span class="text-[#22a855]">✔</span> <span data-i18n="basicF2">Interaktiver Kosten- & CO₂-Rechner</span></li>
+            <li class="flex items-center gap-2.5"><span class="text-[#22a855]">✔</span> <span data-i18n="basicF3">Filter für Berge, See & Natur und Stadt</span></li>
+            <li class="flex items-center gap-2.5"><span class="text-[#22a855]">✔</span> <span data-i18n="basicF4">Merkliste für deine Lieblingsrouten</span></li>
+          </ul>
+        </div>
+
+        <a href="#plaene" data-i18n="basicBtn" class="w-full ms-pill bg-[#eaf8ee] text-[#0c2a18] py-3 px-5 text-center font-bold">
+          Kostenlos loslegen
+        </a>
+      </div>
+
+      <!-- Premium Plan -->
+      <div class="relative ms-card ms-card-tilt-right bg-[#a7f46a] p-7 flex flex-col justify-between">
+        <div data-i18n="premPopular" class="hot-offer-badge absolute -top-4 right-5 bg-[#ffd952] border-2 border-[#0c2a18] rounded-full px-4 py-1 text-xs font-bold shadow-[3px_3px_0px_#0c2a18]">
+          ⭐ BELIEBT
+        </div>
+
+        <div>
+          <span data-i18n="premBadge" class="inline-block bg-[#0c2a18] text-white rounded-full px-3.5 py-0.5 text-xs font-bold mb-4">ECOTRIP PREMIUM</span>
+          <div class="flex items-baseline gap-2 mb-3">
+            <span class="text-4xl sm:text-5xl font-bold">CHF 19.90</span>
+            <span data-i18n="perMonth" class="text-sm text-[#0c2a18]/85">/ Monat</span>
+          </div>
+          <p data-i18n="premDesc" class="text-sm sm:text-base text-[#0c2a18] mb-6">
+            Für Familien, Gruppen und alle, die sich ihre Ausflüge persönlich zusammenstellen lassen möchten.
+          </p>
+
+          <ul class="space-y-3 text-sm sm:text-base font-bold mb-8">
+            <li class="flex items-center gap-2.5"><span>★</span> <span data-i18n="premF1">Persönliche Online-Beratung für Wunsch-Trips</span></li>
+            <li class="flex items-center gap-2.5"><span>✔</span> <span data-i18n="premF2">Exklusive Partner-Rabatte (Bergbahnen & Hostels)</span></li>
+            <li class="flex items-center gap-2.5"><span>✔</span> <span data-i18n="premF3">Offline-Karten & GPX-Tracks für unterwegs</span></li>
+            <li class="flex items-center gap-2.5"><span>✔</span> <span data-i18n="premF4">Gruppen- & Familienplanung bis 10 Personen</span></li>
+          </ul>
+        </div>
+
+        <button onclick="openConsultModal()" class="w-full ms-pill bg-[#0c2a18] text-[#a7f46a] py-3 px-5 font-bold flex items-center justify-center gap-2 cursor-pointer">
+          <span data-i18n="premBtn">✈️ Persönliche Beratung anfragen</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER (Mit E-Mail & TikTok) -->
+  <footer class="bg-[#0c2a18] text-white border-t-2 border-[#0c2a18] py-12 px-4">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-white/20">
+      <!-- Spalte 1 -->
+      <div>
+        <div class="text-2xl font-bold mb-2">
+          <span>Eco</span><span class="text-[#a7f46a]">Trip</span>
+        </div>
+        <p data-i18n="footerTagline" class="text-[#ffd952] font-bold mb-2">Dein Ausflug. Dein Budget. Dein Fussabdruck.</p>
+        <p data-i18n="footerVision" class="text-sm text-white/80">
+          Unsere Vision: Eine Welt, in der nachhaltiges Reisen für jeden bezahlbar ist und Erlebnisse die Natur schützen, statt ihr zu schaden.
+        </p>
+      </div>
+
+      <!-- Spalte 2 -->
+      <div>
+        <h3 data-i18n="footerCatTitle" class="text-[#a7f46a] font-bold uppercase tracking-wider text-sm mb-3">Kategorien</h3>
+        <ul class="space-y-2 text-sm font-bold">
+          <li><a href="#plaene" onclick="setFilter('berge')" data-i18n="footerCat1" class="hover:text-[#a7f46a]">🏔️ Berge & Panoramawege</a></li>
+          <li><a href="#plaene" onclick="setFilter('natur')" data-i18n="footerCat2" class="hover:text-[#a7f46a]">🌊 See & Natur</a></li>
+          <li><a href="#plaene" onclick="setFilter('stadt')" data-i18n="footerCat3" class="hover:text-[#a7f46a]">🏛️ Eco-Städtetrips</a></li>
+        </ul>
+      </div>
+
+      <!-- Spalte 3: Kontakt & TikTok -->
+      <div>
+        <h3 data-i18n="footerContactTitle" class="text-[#a7f46a] font-bold uppercase tracking-wider text-sm mb-3">Kontakt & Social Media</h3>
+        <p data-i18n="footerContactDesc" class="text-sm text-white/80 mb-3">Fragen oder individuelle Ausflugsplanung? Schreib uns oder folge uns:</p>
+        <div class="flex flex-col items-start gap-2.5">
+          <a href="mailto:your.ecotrip@gmail.com" class="ms-pill bg-[#a7f46a] text-[#0c2a18] px-4 py-1.5 text-sm font-bold inline-flex items-center gap-2">
+            <span>✉️</span>
+            <span>your.ecotrip@gmail.com</span>
+          </a>
+          <a href="https://www.tiktok.com/@your.ecotrip" target="_blank" rel="noopener noreferrer" class="ms-pill bg-white text-[#0c2a18] px-4 py-1.5 text-sm font-bold inline-flex items-center gap-2">
+            <span>🎵</span>
+            <span>tiktok.com/@your.ecotrip</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-white/70 gap-2">
+      <span data-i18n="footerCopy">© 2026 EcoTrip – Nachhaltig & günstig reisen.</span>
+      <span data-i18n="footerProto">Web-Prototyp • Startup Techpreneurs</span>
+    </div>
+  </footer>
+
+  <!-- MODAL: TAGESPLAN + 4ER-BILDERCOLLAGE & KARUSSELL -->
+  <div id="trip-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="ms-card max-w-3xl w-full p-6 sm:p-8 relative my-8 max-h-[90vh] overflow-y-auto">
+      <button onclick="closeTripModal()" class="ms-pill bg-[#ff7a6b] text-[#0c2a18] w-9 h-9 font-bold flex items-center justify-center absolute top-4 right-4 cursor-pointer">✕</button>
+
+      <div id="modal-trip-badge" class="inline-block bg-[#a7f46a] border-2 border-[#0c2a18] rounded-full px-3 py-0.5 text-xs font-bold mb-2">Berge</div>
+      <h3 id="modal-trip-title" class="text-3xl font-bold mb-1">Trip Titel</h3>
+      <p id="modal-trip-subtitle" class="text-sm text-[#0c2a18]/75 mb-5">Route & Highlights</p>
+
+      <!-- Haupt-Karussell Bild + Weiter/Zurück -->
+      <div class="relative border-2 border-[#0c2a18] rounded-2xl overflow-hidden mb-3 bg-[#eaf8ee]">
+        <img id="modal-main-img" src="" alt="Trip Impression" class="w-full h-64 sm:h-72 object-cover" onerror="this.src='https://placehold.co/900x500/eaf8ee/0c2a18?text=EcoTrip+Destination'" />
+        <button onclick="prevSlide()" class="ms-pill bg-white/95 px-3 py-1.5 font-bold text-sm absolute left-3 top-1/2 -translate-y-1/2 cursor-pointer">◀</button>
+        <button onclick="nextSlide()" class="ms-pill bg-white/95 px-3 py-1.5 font-bold text-sm absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer">▶</button>
+        <div id="modal-slide-counter" class="absolute bottom-3 right-3 bg-[#0c2a18] text-white text-xs font-bold px-3 py-1 rounded-full">1 / 4</div>
+      </div>
+
+      <!-- 4er-Bildercollage zum Anklicken & Scrollen -->
+      <div id="modal-collage" class="grid grid-cols-4 gap-2.5 mb-6"></div>
+
+      <!-- Kosten & CO2 Zusammenfassung -->
+      <div class="grid grid-cols-3 gap-3 mb-6 text-center">
+        <div class="bg-[#eaf8ee] border-2 border-[#0c2a18] rounded-2xl p-3">
+          <div data-i18n="totalPriceLabel" class="text-xs font-bold text-[#0c2a18]/70">Gesamtpreis</div>
+          <div id="modal-price" class="text-xl font-bold">CHF 76.–</div>
+        </div>
+        <div class="bg-[#eaf8ee] border-2 border-[#0c2a18] rounded-2xl p-3">
+          <div data-i18n="co2EmissionSmall" class="text-xs font-bold text-[#0c2a18]/70">CO₂-Ausstoss</div>
+          <div id="modal-co2" class="text-xl font-bold text-[#22a855]">9.6 kg</div>
+        </div>
+        <div class="bg-[#eaf8ee] border-2 border-[#0c2a18] rounded-2xl p-3">
+          <div data-i18n="modalSavedVsCar" class="text-xs font-bold text-[#0c2a18]/70">Ersparnis vs. Auto</div>
+          <div id="modal-saved" class="text-xl font-bold text-[#22a855]">-78% CO₂</div>
+        </div>
+      </div>
+
+      <!-- Detaillierter Tagesplan -->
+      <h4 data-i18n="modalScheduleTitle" class="text-lg font-bold mb-3">📋 Dein fertiger Tagesablauf</h4>
+      <div id="modal-schedule" class="space-y-2.5 mb-6"></div>
+
+      <div class="flex flex-wrap gap-3 justify-end">
+        <button id="modal-save-btn" onclick="" class="ms-pill bg-[#ffd952] px-5 py-2.5 font-bold text-sm cursor-pointer">❤️ In Merkliste speichern</button>
+        <button onclick="closeTripModal()" data-i18n="closeBtn" class="ms-pill bg-[#0c2a18] text-white px-5 py-2.5 font-bold text-sm cursor-pointer">Schliessen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MERKLISTE MIT DIREKTZUGRIFF -->
+  <div id="wishlist-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="ms-card max-w-lg w-full p-6 sm:p-7 relative">
+      <button onclick="closeWishlistModal()" class="ms-pill bg-[#ff7a6b] w-8 h-8 font-bold flex items-center justify-center absolute top-4 right-4 cursor-pointer">✕</button>
+      <h3 data-i18n="wishTitle" class="text-2xl font-bold mb-1">❤️ Deine gespeicherten EcoTrips</h3>
+      <p data-i18n="wishSub" class="text-sm text-[#0c2a18]/75 mb-5">Klicke auf einen gespeicherten Trip, um direkt den Tagesplan zu öffnen.</p>
+
+      <div id="wishlist-items" class="space-y-3 max-h-72 overflow-y-auto mb-5"></div>
+
+      <button onclick="closeWishlistModal()" data-i18n="wishContinue" class="w-full ms-pill bg-[#0c2a18] text-white py-2.5 font-bold text-sm cursor-pointer">Weiter planen</button>
+    </div>
+  </div>
+
+  <!-- MODAL: PERSÖNLICHE ONLINE-BERATUNG (your.ecotrip@gmail.com) -->
+  <div id="consult-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="ms-card bg-[#eaf8ee] max-w-lg w-full p-6 sm:p-7 relative">
+      <button onclick="closeConsultModal()" class="ms-pill bg-[#ff7a6b] w-8 h-8 font-bold flex items-center justify-center absolute top-4 right-4 cursor-pointer">✕</button>
+      <span data-i18n="premBadge" class="inline-block bg-[#ffd952] border-2 border-[#0c2a18] rounded-full px-3 py-0.5 text-xs font-bold mb-2">ECOTRIP PREMIUM</span>
+      <h3 data-i18n="consultTitle" class="text-2xl font-bold mb-1">Persönliche Online-Beratung</h3>
+      <p data-i18n="consultSub" class="text-sm text-[#0c2a18]/80 mb-4">
+        Sag uns dein Wunschziel, Budget und deine Gruppengrösse – deine Anfrage geht direkt an <strong>your.ecotrip@gmail.com</strong>.
+      </p>
+
+      <form onsubmit="submitConsultForm(event)" class="space-y-3.5">
+        <div>
+          <label data-i18n="consultNameLabel" class="block text-xs font-bold uppercase mb-1">Dein Name</label>
+          <input id="consult-name" type="text" required placeholder="z. B. Familie Müller / Alex" class="w-full bg-white border-2 border-[#0c2a18] rounded-xl px-3.5 py-2 text-sm font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label data-i18n="consultPersLabel" class="block text-xs font-bold uppercase mb-1">Personen (1–10)</label>
+            <input id="consult-persons" type="number" min="1" max="10" value="4" required class="w-full bg-white border-2 border-[#0c2a18] rounded-xl px-3.5 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label data-i18n="consultBudgetLabel" class="block text-xs font-bold uppercase mb-1">Max. Budget (CHF)</label>
+            <input id="consult-budget" type="text" required placeholder="z. B. CHF 350.–" class="w-full bg-white border-2 border-[#0c2a18] rounded-xl px-3.5 py-2 text-sm font-bold" />
+          </div>
+        </div>
+        <div>
+          <label data-i18n="consultNotesLabel" class="block text-xs font-bold uppercase mb-1">Wunschziel & Ideen</label>
+          <textarea id="consult-notes" rows="3" required placeholder="z. B. 2 Tage Jungfrauregion mit ÖV und günstiger Übernachtung..." class="w-full bg-white border-2 border-[#0c2a18] rounded-xl px-3.5 py-2 text-sm font-bold"></textarea>
+        </div>
+
+        <button type="submit" data-i18n="consultSubmitBtn" class="w-full ms-pill bg-[#0c2a18] text-[#a7f46a] py-3 font-bold text-sm cursor-pointer">
+          ✉️ Anfrage an your.ecotrip@gmail.com senden
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT: 4 SPRACHEN (DE / EN / FR / UK), ECHTE ORTSBILDER & RECHNER -->
+  <script>
+    let currentLang = "de";
+
+    const translations = {
+      de: {
+        navPlans: "Aktivitätspläne",
+        navCalc: "CO₂-Rechner",
+        navWhy: "Warum EcoTrip?",
+        navPricing: "Freemium & Premium",
+        navWishlist: "Merkliste",
+        heroBadge: "🌿 100% NACHHALTIG & BUDGETFREUNDLICH",
+        heroTitle1: "Dein Ausflug.",
+        heroTitle2: "Dein Budget.",
+        heroTitle3: "Dein Fussabdruck.",
+        heroDesc: "Schluss mit stundenlangem Suchen auf zehn verschiedenen Seiten: <strong>EcoTrip</strong> liefert dir fertige Schweizer & europäische Ausflugspläne, berechnet sofort den <strong>CO₂-Ausstoss</strong> und zeigt dir transparent die <strong>Gesamtkosten in CHF</strong>.",
+        heroBtnPlans: "Pläne entdecken",
+        heroBtnCalc: "CO₂ & Kosten berechnen",
+        heroMini1: "🚆 ÖV- & Bahn-Fokus",
+        heroMini2: "💸 Volle CHF-Kostenkontrolle",
+        heroMini3: "👥 Für 1 bis 10 Personen",
+        hotOfferBadge: "🔥 HEISSES ANGEBOT • -78% CO₂",
+        hotOfferTagLeft: "🔥 Top-Wochenendtipp",
+        hotOfferTagRight: "Berge & See",
+        heroSelectPersons: "👥 Personenanzahl wählen:",
+        pers1: "1 Pers.",
+        pers5: "5 Pers.",
+        pers10: "10 Pers.",
+        personSingular: "1 Person",
+        personPlural: "{n} Personen",
+        totalPriceLabel: "Gesamtpreis",
+        co2SavedLabel: "CO₂-Ersparnis",
+        onlyEmissions: "Nur {n} kg Ausstoss",
+        heroOfferBtn: "Kompletten Tagesablauf ansehen",
+        plansPill: "ALL-IN-ONE AUSFLUGSPLÄNE",
+        plansHeading: "Fertige Trips mit CO₂- & CHF-Check",
+        plansSubheading: "Wähle deine Region und Personenanzahl (1–10) – klicke auf einen Plan für den kompletten Tagesablauf und die 4er-Fotogalerie.",
+        filterAll: "Alle",
+        filterMountains: "🏔️ Berge",
+        filterNature: "🌊 See & Natur",
+        filterCity: "🏛️ Stadt",
+        plansPersonsLabel: "👥 Personen:",
+        cardCostLabel: "Kosten ({n} Pers.)",
+        cardCo2Label: "CO₂-Ausstoss",
+        cardOpenBtn: "Tagesplan & Bilder →",
+        calcPill: "TRANSPARENZ-CHECK",
+        calcHeading: "Interaktiver CO₂- & Kostenrechner",
+        calcSubheading: "Vergleiche live, wie viel Geld (CHF) und CO₂ du mit <strong>EcoTrip & ÖV</strong> gegenüber einer klassischen Autofahrt sparst.",
+        calcDistTitle: "🚆 Distanz (Hin & Zurück)",
+        calcPersTitle: "👥 Personen (1–10)",
+        calcStayTitle: "🏕️ Unterkunftsmöglichkeit",
+        stay0: "Tagesausflug (Keine Übernachtung)",
+        stay18: "Zelt / Campingplatz",
+        stay28: "Camper / Van-Stellplatz",
+        stay35: "SAC-Berghütte / Matratzenlager",
+        stay45: "Eco-Hostel / Jugendherberge",
+        stay65: "Ferienhaus / Chalet (geteilt)",
+        stay95: "Nachhaltiges Eco-Hotel",
+        calcFoodTitle: "🥪 Verpflegung",
+        food14: "Rucksack-Picknick (Lokal)",
+        food38: "Lokales Restaurant / Beizli",
+        ecoBoxBadge: "🌿 MIT ECOTRIP & ÖV",
+        carBoxBadge: "🚗 KLASSISCH MIT DEM AUTO",
+        carBoxRef: "Vergleichswert",
+        totalCostSmall: "Gesamtkosten",
+        co2EmissionSmall: "CO₂-Ausstoss",
+        ecoTransitSub: "SBB / PostAuto & lokal",
+        carFuelSub: "Benzin/Diesel + Parkplatz",
+        treeSavedMsg: "Du sparst {co2} kg CO₂ – das entspricht der Jahresleistung von ca. {trees} Bäumen!",
+        moneySavedMsg: "Mit EcoTrip & ÖV sparst du auf diesem Trip rund CHF {chf}.– für deine Reisekasse!",
+        noParkStressMsg: "Mit EcoTrip & ÖV reist du klimafreundlich ohne Parkplatzstress!",
+        compPill: "WARUM ECOTRIP?",
+        compHeading: "EcoTrip vs. Klassische Buchungsportale",
+        compSubheading: "Warum wir nicht einfach nur Hotels auflisten, sondern komplette Erlebnisse planen.",
+        compCol1: "Funktion / Vorteil",
+        compCol3: "Standard-Portale",
+        compRow1: "Echtzeit CO₂-Transparenz (ÖV vs. Auto)",
+        compRow2: "Fertige Tagesaktivitäten & Wanderpläne",
+        compRow3: "Fokus auf kleines Budget (CHF-Gesamtpreis)",
+        compRow3Other: "Oft versteckte Gebühren",
+        compRow4: "ÖV-Routen-Optimierung bis zum Startpunkt",
+        compRow5: "Persönliche Online-Beratung für Gruppen",
+        pricePill: "FREEMIUM-MODELL",
+        priceHeading: "Starte gratis oder hol dir Premium",
+        priceSubheading: "Unsere Grundfunktionen sind kostenlos – und für massgeschneiderte Trips gibt es persönliche Online-Beratung.",
+        basicBadge: "ECOTRIP BASIS",
+        perMonth: "/ Monat",
+        basicDesc: "Alles, was du für spontane, klimafreundliche Tages- und Wochenendtrips brauchst.",
+        basicF1: "Basis-Ausflugsideen & Tagespläne",
+        basicF2: "Interaktiver Kosten- & CO₂-Rechner",
+        basicF3: "Filter für Berge, See & Natur und Stadt",
+        basicF4: "Merkliste für deine Lieblingsrouten",
+        basicBtn: "Kostenlos loslegen",
+        premPopular: "⭐ BELIEBT",
+        premBadge: "ECOTRIP PREMIUM",
+        premDesc: "Für Familien, Gruppen und alle, die sich ihre Ausflüge persönlich zusammenstellen lassen möchten.",
+        premF1: "Persönliche Online-Beratung für Wunsch-Trips",
+        premF2: "Exklusive Partner-Rabatte (Bergbahnen & Hostels)",
+        premF3: "Offline-Karten & GPX-Tracks für unterwegs",
+        premF4: "Gruppen- & Familienplanung bis 10 Personen",
+        premBtn: "✈️ Persönliche Beratung anfragen",
+        footerTagline: "Dein Ausflug. Dein Budget. Dein Fussabdruck.",
+        footerVision: "Unsere Vision: Eine Welt, in der nachhaltiges Reisen für jeden bezahlbar ist und Erlebnisse die Natur schützen, statt ihr zu schaden.",
+        footerCatTitle: "Kategorien",
+        footerCat1: "🏔️ Berge & Panoramawege",
+        footerCat2: "🌊 See & Natur",
+        footerCat3: "🏛️ Eco-Städtetrips",
+        footerContactTitle: "Kontakt & Social Media",
+        footerContactDesc: "Fragen oder individuelle Ausflugsplanung? Schreib uns oder folge uns:",
+        footerCopy: "© 2026 EcoTrip – Nachhaltig & günstig reisen.",
+        footerProto: "Web-Prototyp • Startup Techpreneurs",
+        modalSavedVsCar: "Ersparnis vs. Auto",
+        modalScheduleTitle: "📋 Dein fertiger Tagesablauf",
+        modalCalcFor: "Berechnet für {n} Person(en)",
+        saveBtnAdd: "🤍 In Merkliste speichern",
+        saveBtnRemove: "❤️ Gespeichert (Entfernen)",
+        closeBtn: "Schliessen",
+        wishTitle: "❤️ Deine gespeicherten EcoTrips",
+        wishSub: "Klicke auf einen gespeicherten Trip, um direkt den Tagesplan zu öffnen.",
+        wishEmpty: "Deine Merkliste ist noch leer. Klicke bei einem Trip auf das Herz-Symbol!",
+        wishOpen: "Öffnen →",
+        wishContinue: "Weiter planen",
+        consultTitle: "Persönliche Online-Beratung",
+        consultSub: "Sag uns dein Wunschziel, Budget und deine Gruppengrösse – deine Anfrage geht direkt an <strong>your.ecotrip@gmail.com</strong>.",
+        consultNameLabel: "Dein Name",
+        consultPersLabel: "Personen (1–10)",
+        consultBudgetLabel: "Max. Budget (CHF)",
+        consultNotesLabel: "Wunschziel & Ideen",
+        consultSubmitBtn: "✉️ Anfrage an your.ecotrip@gmail.com senden"
+      },
+      en: {
+        navPlans: "Trip Plans",
+        navCalc: "CO₂ Calculator",
+        navWhy: "Why EcoTrip?",
+        navPricing: "Freemium & Premium",
+        navWishlist: "Wishlist",
+        heroBadge: "🌿 100% SUSTAINABLE & BUDGET-FRIENDLY",
+        heroTitle1: "Your Trip.",
+        heroTitle2: "Your Budget.",
+        heroTitle3: "Your Footprint.",
+        heroDesc: "Stop spending hours searching ten different websites: <strong>EcoTrip</strong> gives you ready-made Swiss & European itineraries, calculates <strong>CO₂ emissions</strong> instantly, and shows transparent <strong>total costs in CHF</strong>.",
+        heroBtnPlans: "Explore Plans",
+        heroBtnCalc: "Calculate CO₂ & Cost",
+        heroMini1: "🚆 Public Transport & Rail Focus",
+        heroMini2: "💸 Full CHF Budget Control",
+        heroMini3: "👥 For 1 to 10 People",
+        hotOfferBadge: "🔥 HOT OFFER • -78% CO₂",
+        hotOfferTagLeft: "🔥 Top Weekend Pick",
+        hotOfferTagRight: "Mountains & Lake",
+        heroSelectPersons: "👥 Choose number of people:",
+        pers1: "1 Pers.",
+        pers5: "5 Pers.",
+        pers10: "10 Pers.",
+        personSingular: "1 Person",
+        personPlural: "{n} People",
+        totalPriceLabel: "Total Price",
+        co2SavedLabel: "CO₂ Saved",
+        onlyEmissions: "Only {n} kg emissions",
+        heroOfferBtn: "View Full Day Itinerary",
+        plansPill: "ALL-IN-ONE TRIP PLANS",
+        plansHeading: "Ready Trips with CO₂ & CHF Check",
+        plansSubheading: "Select your region and group size (1–10) – click any plan for the complete daily schedule and 4-photo gallery.",
+        filterAll: "All",
+        filterMountains: "🏔️ Mountains",
+        filterNature: "🌊 Lake & Nature",
+        filterCity: "🏛️ City",
+        plansPersonsLabel: "👥 People:",
+        cardCostLabel: "Cost ({n} pers.)",
+        cardCo2Label: "CO₂ Emissions",
+        cardOpenBtn: "Itinerary & Photos →",
+        calcPill: "TRANSPARENCY CHECK",
+        calcHeading: "Interactive CO₂ & Cost Calculator",
+        calcSubheading: "Compare live how much money (CHF) and CO₂ you save with <strong>EcoTrip & Public Transit</strong> compared to driving a car.",
+        calcDistTitle: "🚆 Distance (Round Trip)",
+        calcPersTitle: "👥 People (1–10)",
+        calcStayTitle: "🏕️ Accommodation Type",
+        stay0: "Day Trip (No Overnight Stay)",
+        stay18: "Tent / Campsite",
+        stay28: "Camper / Van Pitch",
+        stay35: "Alpine Mountain Hut",
+        stay45: "Eco-Hostel / Youth Hostel",
+        stay65: "Holiday Home / Chalet (Shared)",
+        stay95: "Sustainable Eco-Hotel",
+        calcFoodTitle: "🥪 Meals & Food",
+        food14: "Backpack Picnic (Local)",
+        food38: "Local Restaurant / Bistro",
+        ecoBoxBadge: "🌿 WITH ECOTRIP & RAIL",
+        carBoxBadge: "🚗 CLASSIC CAR TRIP",
+        carBoxRef: "Benchmark",
+        totalCostSmall: "Total Cost",
+        co2EmissionSmall: "CO₂ Emissions",
+        ecoTransitSub: "SBB / PostBus & local transit",
+        carFuelSub: "Fuel + Parking fees",
+        treeSavedMsg: "You save {co2} kg of CO₂ – equal to the annual absorption of approx. {trees} trees!",
+        moneySavedMsg: "With EcoTrip & rail you save around CHF {chf}.– for your travel budget!",
+        noParkStressMsg: "With EcoTrip & rail you travel climate-friendly without parking stress!",
+        compPill: "WHY ECOTRIP?",
+        compHeading: "EcoTrip vs. Traditional Booking Sites",
+        compSubheading: "Why we don't just list hotels, but plan complete sustainable experiences.",
+        compCol1: "Feature / Benefit",
+        compCol3: "Standard Portals",
+        compRow1: "Real-time CO₂ Transparency (Rail vs. Car)",
+        compRow2: "Complete Daily Activities & Hiking Plans",
+        compRow3: "Small-Budget Focus (All-in CHF Price)",
+        compRow3Other: "Often hidden fees",
+        compRow4: "Public Transit Optimization to Trailhead",
+        compRow5: "Personal Online Consulting for Groups",
+        pricePill: "FREEMIUM MODEL",
+        priceHeading: "Start Free or Go Premium",
+        priceSubheading: "Core features are completely free – and for tailor-made trips, get personal online consulting.",
+        basicBadge: "ECOTRIP BASIC",
+        perMonth: "/ month",
+        basicDesc: "Everything you need for spontaneous, climate-friendly day and weekend trips.",
+        basicF1: "Basic excursion ideas & daily itineraries",
+        basicF2: "Interactive Cost & CO₂ Calculator",
+        basicF3: "Filters for Mountains, Lake & Nature, and City",
+        basicF4: "Wishlist for your favorite routes",
+        basicBtn: "Start for Free",
+        premPopular: "⭐ POPULAR",
+        premBadge: "ECOTRIP PREMIUM",
+        premDesc: "For families, groups, and anyone who wants personalized trips planned for them.",
+        premF1: "Personal online consulting for custom trips",
+        premF2: "Exclusive partner discounts (mountain railways & hostels)",
+        premF3: "Offline maps & GPX tracks on the go",
+        premF4: "Group & family planning up to 10 people",
+        premBtn: "✈️ Request Personal Consulting",
+        footerTagline: "Your Trip. Your Budget. Your Footprint.",
+        footerVision: "Our vision: A world where sustainable travel is affordable for everyone and experiences protect nature instead of harming it.",
+        footerCatTitle: "Categories",
+        footerCat1: "🏔️ Mountains & Panorama Trails",
+        footerCat2: "🌊 Lake & Nature",
+        footerCat3: "🏛️ Eco City Trips",
+        footerContactTitle: "Contact & Social Media",
+        footerContactDesc: "Questions or custom trip planning? Write to us or follow us:",
+        footerCopy: "© 2026 EcoTrip – Sustainable & affordable travel.",
+        footerProto: "Web Prototype • Startup Techpreneurs",
+        modalSavedVsCar: "Saved vs. Car",
+        modalScheduleTitle: "📋 Your Complete Daily Itinerary",
+        modalCalcFor: "Calculated for {n} person(s)",
+        saveBtnAdd: "🤍 Save to Wishlist",
+        saveBtnRemove: "❤️ Saved (Remove)",
+        closeBtn: "Close",
+        wishTitle: "❤️ Your Saved EcoTrips",
+        wishSub: "Click any saved trip to open its full itinerary directly.",
+        wishEmpty: "Your wishlist is still empty. Click the heart icon on any trip!",
+        wishOpen: "Open →",
+        wishContinue: "Continue Planning",
+        consultTitle: "Personal Online Consulting",
+        consultSub: "Tell us your destination, budget, and group size – your request goes straight to <strong>your.ecotrip@gmail.com</strong>.",
+        consultNameLabel: "Your Name",
+        consultPersLabel: "People (1–10)",
+        consultBudgetLabel: "Max. Budget (CHF)",
+        consultNotesLabel: "Destination & Ideas",
+        consultSubmitBtn: "✉️ Send Request to your.ecotrip@gmail.com"
+      },
+      fr: {
+        navPlans: "Itinéraires",
+        navCalc: "Calculateur CO₂",
+        navWhy: "Pourquoi EcoTrip ?",
+        navPricing: "Freemium & Premium",
+        navWishlist: "Favoris",
+        heroBadge: "🌿 100% DURABLE & ÉCONOMIQUE",
+        heroTitle1: "Ton excursion.",
+        heroTitle2: "Ton budget.",
+        heroTitle3: "Ton empreinte.",
+        heroDesc: "Fini les heures de recherche sur dix sites différents : <strong>EcoTrip</strong> te propose des excursions prêtes en Suisse et en Europe, calcule instantanément les <strong>émissions de CO₂</strong> et affiche le <strong>coût total en CHF</strong>.",
+        heroBtnPlans: "Découvrir les plans",
+        heroBtnCalc: "Calculer CO₂ & coûts",
+        heroMini1: "🚆 Priorité aux transports publics",
+        heroMini2: "💸 Contrôle total du budget CHF",
+        heroMini3: "👥 Pour 1 à 10 personnes",
+        hotOfferBadge: "🔥 OFFRE CHAUDE • -78% CO₂",
+        hotOfferTagLeft: "🔥 Top du week-end",
+        hotOfferTagRight: "Montagne & Lac",
+        heroSelectPersons: "👥 Nombre de personnes :",
+        pers1: "1 pers.",
+        pers5: "5 pers.",
+        pers10: "10 pers.",
+        personSingular: "1 personne",
+        personPlural: "{n} personnes",
+        totalPriceLabel: "Prix total",
+        co2SavedLabel: "CO₂ économisé",
+        onlyEmissions: "Seulement {n} kg de CO₂",
+        heroOfferBtn: "Voir le programme complet",
+        plansPill: "EXCURSIONS TOUT-EN-UN",
+        plansHeading: "Plans prêts avec bilan CO₂ & CHF",
+        plansSubheading: "Choisis ta région et le nombre de personnes (1–10) – clique sur un plan pour l'horaire complet et la galerie de 4 photos.",
+        filterAll: "Tous",
+        filterMountains: "🏔️ Montagnes",
+        filterNature: "🌊 Lac & Nature",
+        filterCity: "🏛️ Ville",
+        plansPersonsLabel: "👥 Personnes :",
+        cardCostLabel: "Coût ({n} pers.)",
+        cardCo2Label: "Émissions CO₂",
+        cardOpenBtn: "Programme & Photos →",
+        calcPill: "CONTRÔLE TRANSPARENCE",
+        calcHeading: "Calculateur interactif CO₂ & Coûts",
+        calcSubheading: "Compare en direct l'argent (CHF) et le CO₂ économisés avec <strong>EcoTrip & les transports publics</strong> par rapport à la voiture.",
+        calcDistTitle: "🚆 Distance (Aller-retour)",
+        calcPersTitle: "👥 Personnes (1–10)",
+        calcStayTitle: "🏕️ Type d'hébergement",
+        stay0: "Excursion d'un jour (Sans nuitée)",
+        stay18: "Tente / Camping",
+        stay28: "Camper / Emplacement Van",
+        stay35: "Cabane CAS / Refuge",
+        stay45: "Éco-auberge de jeunesse",
+        stay65: "Maison de vacances / Chalet",
+        stay95: "Éco-hôtel durable",
+        calcFoodTitle: "🥪 Restauration",
+        food14: "Pique-nique local (Sac à dos)",
+        food38: "Restaurant local / Auberge",
+        ecoBoxBadge: "🌿 AVEC ECOTRIP & TRAIN",
+        carBoxBadge: "🚗 EN VOITURE CLASSIQUE",
+        carBoxRef: "Valeur témoin",
+        totalCostSmall: "Coût total",
+        co2EmissionSmall: "Émissions CO₂",
+        ecoTransitSub: "CFF / CarPostal & local",
+        carFuelSub: "Carburant + Parking",
+        treeSavedMsg: "Tu économises {co2} kg de CO₂ – soit l'absorption annuelle d'environ {trees} arbres !",
+        moneySavedMsg: "Avec EcoTrip & le train, tu économises environ CHF {chf}.– sur ce voyage !",
+        noParkStressMsg: "Avec EcoTrip & le train, voyage sans stress de stationnement !",
+        compPill: "POURQUOI ECOTRIP ?",
+        compHeading: "EcoTrip vs Portails classiques",
+        compSubheading: "Pourquoi nous ne listons pas seulement des hôtels, mais planifions des expériences complètes.",
+        compCol1: "Fonction / Avantage",
+        compCol3: "Portails standards",
+        compRow1: "Transparence CO₂ en temps réel (Train vs Voiture)",
+        compRow2: "Activités journalières & randonnées prêtes",
+        compRow3: "Focus petit budget (Prix global en CHF)",
+        compRow3Other: "Frais souvent cachés",
+        compRow4: "Optimisation des transports publics jusqu'au départ",
+        compRow5: "Conseil personnalisé en ligne pour groupes",
+        pricePill: "MODÈLE FREEMIUM",
+        priceHeading: "Commence gratuitement ou passe à Premium",
+        priceSubheading: "Les fonctions de base sont gratuites – et pour des voyages sur mesure, profite d'un conseil en ligne.",
+        basicBadge: "ECOTRIP BASE",
+        perMonth: "/ mois",
+        basicDesc: "Tout ce qu'il faut pour des escapades spontanées, économiques et écologiques.",
+        basicF1: "Idées d'excursions & programmes de base",
+        basicF2: "Calculateur interactif de coûts & CO₂",
+        basicF3: "Filtres Montagnes, Lac & Nature et Ville",
+        basicF4: "Liste de favoris pour tes itinéraires",
+        basicBtn: "Commencer gratuitement",
+        premPopular: "⭐ POPULAIRE",
+        premBadge: "ECOTRIP PREMIUM",
+        premDesc: "Pour les familles, groupes et tous ceux qui souhaitent un itinéraire personnalisé.",
+        premF1: "Conseil personnalisé en ligne pour tes envies",
+        premF2: "Réductions partenaires exclusives (trains de montagne & auberges)",
+        premF3: "Cartes hors ligne & traces GPX",
+        premF4: "Planification de groupe jusqu'à 10 personnes",
+        premBtn: "✈️ Demander un conseil personnalisé",
+        footerTagline: "Ton excursion. Ton budget. Ton empreinte.",
+        footerVision: "Notre vision : Un monde où le voyage durable est accessible à tous et protège la nature.",
+        footerCatTitle: "Catégories",
+        footerCat1: "🏔️ Montagnes & Sentiers panoramiques",
+        footerCat2: "🌊 Lac & Nature",
+        footerCat3: "🏛️ City-trips écoresponsables",
+        footerContactTitle: "Contact & Réseaux sociaux",
+        footerContactDesc: "Des questions ou un voyage sur mesure ? Écris-nous ou suis-nous :",
+        footerCopy: "© 2026 EcoTrip – Voyager durablement et à petit prix.",
+        footerProto: "Prototype Web • Startup Techpreneurs",
+        modalSavedVsCar: "Économie vs Voiture",
+        modalScheduleTitle: "📋 Ton programme détaillé",
+        modalCalcFor: "Calculé pour {n} personne(s)",
+        saveBtnAdd: "🤍 Ajouter aux favoris",
+        saveBtnRemove: "❤️ Enregistré (Retirer)",
+        closeBtn: "Fermer",
+        wishTitle: "❤️ Tes EcoTrips enregistrés",
+        wishSub: "Clique sur un voyage sauvegardé pour ouvrir directement son programme.",
+        wishEmpty: "Ta liste de favoris est encore vide. Clique sur le cœur d'un voyage !",
+        wishOpen: "Ouvrir →",
+        wishContinue: "Continuer",
+        consultTitle: "Conseil personnalisé en ligne",
+        consultSub: "Indique ta destination, ton budget et la taille du groupe – ta demande est envoyée à <strong>your.ecotrip@gmail.com</strong>.",
+        consultNameLabel: "Ton nom",
+        consultPersLabel: "Personnes (1–10)",
+        consultBudgetLabel: "Budget max. (CHF)",
+        consultNotesLabel: "Destination & idées",
+        consultSubmitBtn: "✉️ Envoyer à your.ecotrip@gmail.com"
+      },
+      uk: {
+        navPlans: "Маршрути",
+        navCalc: "Калькулятор CO₂",
+        navWhy: "Чому EcoTrip?",
+        navPricing: "Тарифи",
+        navWishlist: "Збережене",
+        heroBadge: "🌿 100% ЕКОЛОГІЧНО ТА БЮДЖЕТНО",
+        heroTitle1: "Твоя подорож.",
+        heroTitle2: "Твій бюджет.",
+        heroTitle3: "Твій екослід.",
+        heroDesc: "Більше жодних годин пошуку на десяти сайтах: <strong>EcoTrip</strong> пропонує готові маршрути Швейцарією та Європою, миттєво рахує <strong>викиди CO₂</strong> і прозоро показує <strong>загальну вартість у CHF</strong>.",
+        heroBtnPlans: "Переглянути маршрути",
+        heroBtnCalc: "Розрахувати CO₂ і бюджет",
+        heroMini1: "🚆 Фокус на поїздах і громадському транспорті",
+        heroMini2: "💸 Повний контроль витрат у CHF",
+        heroMini3: "👥 Для груп від 1 до 10 осіб",
+        hotOfferBadge: "🔥 ГАРЯЧА ПРОПОЗИЦІЯ • -78% CO₂",
+        hotOfferTagLeft: "🔥 Топ вихідного дня",
+        hotOfferTagRight: "Гори та озеро",
+        heroSelectPersons: "👥 Оберіть кількість осіб:",
+        pers1: "1 ос.",
+        pers5: "5 ос.",
+        pers10: "10 ос.",
+        personSingular: "1 особа",
+        personPlural: "{n} осіб",
+        totalPriceLabel: "Загальна ціна",
+        co2SavedLabel: "Економія CO₂",
+        onlyEmissions: "Лише {n} кг викидів",
+        heroOfferBtn: "Переглянути розклад дня",
+        plansPill: "ГОТОВІ МАРШРУТИ ALL-IN-ONE",
+        plansHeading: "Готові подорожі з перевіркою CO₂ та CHF",
+        plansSubheading: "Оберіть регіон і кількість людей (1–10) — натисніть на маршрут, щоб відкрити план дня та фотогалерею з 4 фото.",
+        filterAll: "Усі",
+        filterMountains: "🏔️ Гори",
+        filterNature: "🌊 Озера та природа",
+        filterCity: "🏛️ Міста",
+        plansPersonsLabel: "👥 Кількість осіб:",
+        cardCostLabel: "Вартість ({n} ос.)",
+        cardCo2Label: "Викиди CO₂",
+        cardOpenBtn: "План дня та фото →",
+        calcPill: "ПЕРЕВІРКА ПРОЗОРОСТІ",
+        calcHeading: "Інтерактивний калькулятор CO₂ та витрат",
+        calcSubheading: "Порівняйте наживо, скільки грошей (CHF) і CO₂ ви заощаджуєте з <strong>EcoTrip та поїздами</strong> порівняно з авто.",
+        calcDistTitle: "🚆 Відстань (туди й назад)",
+        calcPersTitle: "👥 Кількість осіб (1–10)",
+        calcStayTitle: "🏕️ Варіант ночівлі",
+        stay0: "Одноденна поїздка (без ночівлі)",
+        stay18: "Намет / Кемпінг",
+        stay28: "Кемпер / Місце для вену",
+        stay35: "Гірська хатина SAC",
+        stay45: "Еко-хостел / Молодіжний хостел",
+        stay65: "Будинок відпочинку / Шале",
+        stay95: "Екологічний готель",
+        calcFoodTitle: "🥪 Харчування",
+        food14: "Пікнік із рюкзака (місцеві продукти)",
+        food38: "Місцевий ресторан / кафе",
+        ecoBoxBadge: "🌿 З ECOTRIP ТА ПОЇЗДОМ",
+        carBoxBadge: "🚗 КЛАСИЧНА ПОЇЗДКА АВТО",
+        carBoxRef: "Для порівняння",
+        totalCostSmall: "Загальні витрати",
+        co2EmissionSmall: "Викиди CO₂",
+        ecoTransitSub: "SBB / PostAuto та транспорт",
+        carFuelSub: "Пальне + паркування",
+        treeSavedMsg: "Ви заощаджуєте {co2} кг CO₂ — це річна робота приблизно {trees} дерев!",
+        moneySavedMsg: "З EcoTrip та поїздом ви заощаджуєте близько CHF {chf}.– для вашого бюджету!",
+        noParkStressMsg: "З EcoTrip та поїздом ви подорожуєте екологічно без стресу з паркуванням!",
+        compPill: "ЧОМУ ECOTRIP?",
+        compHeading: "EcoTrip проти звичайних порталів",
+        compSubheading: "Чому ми не просто показуємо готелі, а плануємо повноцінні еко-подорожі.",
+        compCol1: "Функція / Перевага",
+        compCol3: "Звичайні сайти",
+        compRow1: "Прозорість CO₂ у реальному часі (поїзд vs авто)",
+        compRow2: "Готові плани активностей і маршрути",
+        compRow3: "Фокус на невеликий бюджет (ціна в CHF)",
+        compRow3Other: "Часто приховані комісії",
+        compRow4: "Оптимізація громадського транспорту до старту",
+        compRow5: "Персональна онлайн-консультація для груп",
+        pricePill: "МОДЕЛЬ FREEMIUM",
+        priceHeading: "Почніть безкоштовно або оберіть Premium",
+        priceSubheading: "Базові функції безкоштовні, а для індивідуальних маршрутів доступна персональна онлайн-консультація.",
+        basicBadge: "ECOTRIP БАЗОВИЙ",
+        perMonth: "/ місяць",
+        basicDesc: "Усе необхідне для спонтанних, екологічних поїздок на вихідні.",
+        basicF1: "Базові ідеї подорожей і плани дня",
+        basicF2: "Інтерактивний калькулятор витрат і CO₂",
+        basicF3: "Фільтри: Гори, Озера та природа, Міста",
+        basicF4: "Список збережених улюблених маршрутів",
+        basicBtn: "Почати безкоштовно",
+        premPopular: "⭐ ПОПУЛЯРНЕ",
+        premBadge: "ECOTRIP PREMIUM",
+        premDesc: "Для сімей, компаній друзів і всіх, хто хоче персонально складений маршрут.",
+        premF1: "Персональна онлайн-консультація під ваші побажання",
+        premF2: "Ексклюзивні знижки партнерів (гірські залізниці та хостели)",
+        premF3: "Офлайн-карти та GPX-треки в дорогу",
+        premF4: "Планування для груп до 10 осіб",
+        premBtn: "✈️ Замовити консультацію",
+        footerTagline: "Твоя подорож. Твій бюджет. Твій екослід.",
+        footerVision: "Наше бачення: світ, де екологічні подорожі доступні кожному, а враження захищають природу.",
+        footerCatTitle: "Категорії",
+        footerCat1: "🏔️ Гори та панорамні стежки",
+        footerCat2: "🌊 Озера та природа",
+        footerCat3: "🏛️ Еко-подорожі містами",
+        footerContactTitle: "Контакти та соцмережі",
+        footerContactDesc: "Маєте запитання чи хочете індивідуальний план? Напишіть нам:",
+        footerCopy: "© 2026 EcoTrip – Екологічні та доступні подорожі.",
+        footerProto: "Веб-прототип • Startup Techpreneurs",
+        modalSavedVsCar: "Економія vs Авто",
+        modalScheduleTitle: "📋 Ваш готовий розклад дня",
+        modalCalcFor: "Розраховано для {n} осіб",
+        saveBtnAdd: "🤍 Зберегти в обране",
+        saveBtnRemove: "❤️ Збережено (Видалити)",
+        closeBtn: "Закрити",
+        wishTitle: "❤️ Ваші збережені маршрути EcoTrip",
+        wishSub: "Натисніть на збережений маршрут, щоб одразу відкрити план дня.",
+        wishEmpty: "Ваш список збереженого порожній. Натисніть на сердечко біля маршруту!",
+        wishOpen: "Відкрити →",
+        wishContinue: "Продовжити",
+        consultTitle: "Персональна онлайн-консультація",
+        consultSub: "Вкажіть бажаний напрямок, бюджет і кількість людей — запит надійде на <strong>your.ecotrip@gmail.com</strong>.",
+        consultNameLabel: "Ваше ім'я",
+        consultPersLabel: "Кількість осіб (1–10)",
+        consultBudgetLabel: "Макс. бюджет (CHF)",
+        consultNotesLabel: "Бажаний напрямок та ідеї",
+        consultSubmitBtn: "✉️ Надіслати запит на your.ecotrip@gmail.com"
+      }
+    };
+
+    // Echte Fotos für jede einzelne Destination (4 authentische Bilder pro Ort)
+    const tripsData = [
+      // BERGE
+      {
+        id: "oeschinensee",
+        category: "berge",
+        pricePerPerson: 38,
+        co2PerPerson: 4.8,
+        savedPercent: 78,
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/0/0f/20190725_Oeschinensee-Panorama%2C_Kandersteg_%2806540-42_stitch%29.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Oeschinensee_Kandersteg.jpg/1280px-Oeschinensee_Kandersteg.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Oeschinensee_Bl%C3%BCemlisalp.jpg/1280px-Oeschinensee_Bl%C3%BCemlisalp.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Oeschinensee_2018.jpg/1280px-Oeschinensee_2018.jpg"
+        ],
+        i18n: {
+          de: {
+            title: "Oeschinensee & Panoramaweg",
+            subtitle: "Ab Bahnhof Kandersteg • ÖV-Anreise & Hütten-Picknick",
+            schedule: [
+              { time: "08:30", title: "ÖV-Anreise nach Kandersteg", desc: "Bequem mit dem Lötschberger-Zug (SBB Spartageskarte)." },
+              { time: "10:00", title: "Panoramaweg Oberbärgli", desc: "Aussichtsreiche Höhenwanderung direkt über dem türkisblauen Oeschinensee." },
+              { time: "12:30", title: "Rucksack-Picknick am Seeufer", desc: "Regionale Spezialitäten aus dem Dorfladen statt teurem Bergrestaurant." },
+              { time: "16:30", title: "Rückfahrt ab Kandersteg", desc: "Entspannte Heimreise ohne Stau und Parkplatzgebühren." }
+            ]
+          },
+          en: {
+            title: "Lake Oeschinen & Panorama Trail",
+            subtitle: "From Kandersteg Station • Rail Arrival & Lakeside Picnic",
+            schedule: [
+              { time: "08:30", title: "Train arrival in Kandersteg", desc: "Comfortable ride on the Lötschberger regional train." },
+              { time: "10:00", title: "Oberbärgli Panorama Trail", desc: "Scenic high trail overlooking turquoise Lake Oeschinen & Blüemlisalp." },
+              { time: "12:30", title: "Backpack picnic by the shore", desc: "Local Swiss cheese and bread from Kandersteg village." },
+              { time: "16:30", title: "Return train from Kandersteg", desc: "Relaxed trip home with zero traffic or parking fees." }
+            ]
+          },
+          fr: {
+            title: "Lac d'Oeschinen & Sentier panoramique",
+            subtitle: "Depuis la gare de Kandersteg • Arrivée en train & pique-nique",
+            schedule: [
+              { time: "08:30", title: "Arrivée en train à Kandersteg", desc: "Trajet confortable avec le train régional Lötschberger." },
+              { time: "10:00", title: "Sentier panoramique Oberbärgli", desc: "Randonnée avec vue plongeante sur le lac turquoise d'Oeschinen." },
+              { time: "12:30", title: "Pique-nique au bord du lac", desc: "Produits régionaux achetés au village plutôt qu'au restaurant." },
+              { time: "16:30", title: "Retour depuis Kandersteg", desc: "Voyage retour détendu sans embouteillages." }
+            ]
+          },
+          uk: {
+            title: "Озеро Ешинензе та панорамна стежка",
+            subtitle: "Від вокзалу Кандерштег • Поїзд та пікнік біля озера",
+            schedule: [
+              { time: "08:30", title: "Прибуття поїздом у Кандерштег", desc: "Зручна подорож регіональним поїздом Lötschberger." },
+              { time: "10:00", title: "Панорамна стежка Oberbärgli", desc: "Мальовничий маршрут над бірюзовим озером Ешинензе." },
+              { time: "12:30", title: "Пікнік на березі озера", desc: "Місцевий сир і свіжий хліб із сільської крамниці." },
+              { time: "16:30", title: "Повернення поїздом із Кандерштега", desc: "Спокійна дорога додому без заторів і плати за паркінг." }
+            ]
+          }
+        }
+      },
+      {
+        id: "jungfrau-lauterbrunnen",
+        category: "berge",
+        pricePerPerson: 44,
+        co2PerPerson: 5.2,
+        savedPercent: 81,
+        images: [
+          "https://media.myswitzerland.com/image/fetch/c_lfill,g_auto,w_3200,h_1800/f_auto,q_80,fl_keep_iptc/https://www.myswitzerland.com/-/media/dam/resources/routes/v/a/valley%20of%20the%2072%20waterfalls%20lauterbrunnen-stechelberg/images%20all%20season/37241_32001800.jpeg",
+          "https://upload.wikimedia.org/wikipedia/commons/f/fc/North_face.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Lauterbrunnen_Staubbachfall.jpg/1280px-Lauterbrunnen_Staubbachfall.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Grindelwald_village.jpg/1280px-Grindelwald_village.jpg"
+        ],
+        i18n: {
+          de: {
+            title: "Jungfrauregion: Lauterbrunnen & Grindelwald",
+            subtitle: "Tal der 72 Wasserfälle & Eiger-Nordwand per Berner Oberland-Bahn",
+            schedule: [
+              { time: "08:15", title: "Zugfahrt über Interlaken Ost nach Lauterbrunnen", desc: "Direkte ÖV-Verbindung mitten ins Berner Oberland." },
+              { time: "09:45", title: "Staubbachfall & Talwanderung Stechelberg", desc: "Kostenlose Naturhighlights entlang steiler Felswände." },
+              { time: "13:00", title: "Weiterfahrt nach Grindelwald", desc: "Spaziergang mit Blick auf die berühmte Eiger-Nordwand." },
+              { time: "17:00", title: "Heimreise mit der Berner Oberland-Bahn", desc: "Komplett autofrei und mit minimalem CO₂-Fussabdruck." }
+            ]
+          },
+          en: {
+            title: "Jungfrau Region: Lauterbrunnen & Grindelwald",
+            subtitle: "Valley of 72 Waterfalls & Eiger North Face by Mountain Rail",
+            schedule: [
+              { time: "08:15", title: "Train via Interlaken Ost to Lauterbrunnen", desc: "Direct rail link right into the Bernese Oberland." },
+              { time: "09:45", title: "Staubbach Falls & Valley Walk", desc: "Free natural wonders along dramatic cliff walls." },
+              { time: "13:00", title: "Continue by train to Grindelwald", desc: "Scenic village walk facing the famous Eiger North Face." },
+              { time: "17:00", title: "Return via Bernese Oberland Railway", desc: "100% car-free with minimal carbon footprint." }
+            ]
+          },
+          fr: {
+            title: "Région de la Jungfrau : Lauterbrunnen & Grindelwald",
+            subtitle: "Vallée des 72 cascades & face nord de l'Eiger en train",
+            schedule: [
+              { time: "08:15", title: "Train via Interlaken Ost vers Lauterbrunnen", desc: "Liaison ferroviaire directe au cœur de l'Oberland bernois." },
+              { time: "09:45", title: "Cascade du Staubbach & randonnée dans la vallée", desc: "Spectacle naturel gratuit au pied des falaises." },
+              { time: "13:00", title: "Continuation vers Grindelwald", desc: "Balade face à la célèbre face nord de l'Eiger." },
+              { time: "17:00", title: "Retour en train", desc: "100% sans voiture avec une empreinte carbone minimale." }
+            ]
+          },
+          uk: {
+            title: "Регіон Юнгфрау: Лаутербруннен і Гріндельвальд",
+            subtitle: "Долина 72 водоспадів та північна стіна Айгера поїздом",
+            schedule: [
+              { time: "08:15", title: "Поїзд через Інтерлакен-Ост до Лаутербруннена", desc: "Пряме залізничне сполучення в серце Бернського високогір'я." },
+              { time: "09:45", title: "Водоспад Штауббах та прогулянка долиною", desc: "Безкоштовні природні дива вздовж скелястих стін." },
+              { time: "13:00", title: "Переїзд поїздом до Гріндельвальда", desc: "Прогулянка селищем із видом на легендарну стіну Айгера." },
+              { time: "17:00", title: "Повернення гірською залізницею", desc: "Повністю без авто з мінімальним викидом CO₂." }
+            ]
+          }
+        }
+      },
+      {
+        id: "zermatt",
+        category: "berge",
+        pricePerPerson: 56,
+        co2PerPerson: 6.4,
+        savedPercent: 79,
+        images: [
+          "https://deih43ym53wif.cloudfront.net/zermatt-matterhorn-switzerland-shutterstock_1298208013_44fea015e5.jpeg",
+          "https://upload.wikimedia.org/wikipedia/commons/e/ed/Stellisee_mit_Matterhorn_im_Hintergrund.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Matterhorn_from_Domh%C3%BCtte_-_2.jpg/1280px-Matterhorn_from_Domh%C3%BCtte_-_2.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Riffelsee_Matterhorn.jpg/1280px-Riffelsee_Matterhorn.jpg"
+        ],
+        i18n: {
+          de: {
+            title: "Zermatt & 5-Seen-Weg am Matterhorn",
+            subtitle: "Autofreies Bergdorf & Spiegelung des Matterhorns im Stellisee",
+            schedule: [
+              { time: "08:00", title: "Anreise mit der Matterhorn Gotthard Bahn", desc: "Direkt ins autofreie Zermatt ohne teures Parkhaus in Täsch." },
+              { time: "10:15", title: "Wanderung zum Stellisee & Riffelsee", desc: "Perfekte Fotospots mit klarer Matterhorn-Spiegelung." },
+              { time: "13:15", title: "Picknick auf der Sonnenterrasse", desc: "Walliser Roggenbrot und Alpkäse aus dem Rucksack." },
+              { time: "16:45", title: "Bummel durchs alte Dorf & Rückfahrt", desc: "Historische Walliser Stadel entdecken." }
+            ]
+          },
+          en: {
+            title: "Zermatt & 5-Lakes Walk at the Matterhorn",
+            subtitle: "Car-Free Alpine Village & Matterhorn Reflection in Lake Stellisee",
+            schedule: [
+              { time: "08:00", title: "Arrival via Matterhorn Gotthard Railway", desc: "Directly into car-free Zermatt without costly parking." },
+              { time: "10:15", title: "Hike to Lake Stellisee & Riffelsee", desc: "Iconic photo spots with Matterhorn mirror reflections." },
+              { time: "13:15", title: "Sunny alpine picnic", desc: "Valais rye bread and local mountain cheese." },
+              { time: "16:45", title: "Old village stroll & return train", desc: "Explore historic wooden chalets before heading home." }
+            ]
+          },
+          fr: {
+            title: "Zermatt & Sentier des 5 lacs au Cervin",
+            subtitle: "Village sans voiture & reflet du Cervin dans le Stellisee",
+            schedule: [
+              { time: "08:00", title: "Arrivée avec le Matterhorn Gotthard Bahn", desc: "Directement au cœur de Zermatt sans parking coûteux." },
+              { time: "10:15", title: "Randonnée vers le Stellisee & Riffelsee", desc: "Points de vue mythiques avec le reflet du Cervin." },
+              { time: "13:15", title: "Pique-nique face aux sommets", desc: "Pain de seigle valaisan et fromage d'alpage." },
+              { time: "16:45", title: "Balade dans le vieux village & retour", desc: "Découverte des greniers valaisans historiques." }
+            ]
+          },
+          uk: {
+            title: "Церматт і стежка 5 озер біля Маттергорну",
+            subtitle: "Гірське село без авто та відображення Маттергорну в озері Штеллізе",
+            schedule: [
+              { time: "08:00", title: "Прибуття поїздом Matterhorn Gotthard Bahn", desc: "Прямо в Церматт без дорогого паркінгу в Теші." },
+              { time: "10:15", title: "Похід до озер Штеллізе та Ріффельзе", desc: "Найкращі локації з дзеркальним відображенням Маттергорну." },
+              { time: "13:15", title: "Пікнік на сонячній терасі", desc: "Житній хліб Вале та альпійський сир із рюкзака." },
+              { time: "16:45", title: "Прогулянка старим селом і поїзд назад", desc: "Огляд історичних дерев'яних будиночків." }
+            ]
+          }
+        }
+      },
+      {
+        id: "niesen-stockhorn",
+        category: "berge",
+        pricePerPerson: 39,
+        co2PerPerson: 3.9,
+        savedPercent: 83,
+        images: [
+          "https://alpinehikers.com/wp-content/uploads/2018/01/Niesen-shadow-770x513.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/b/bd/Stockhorn.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Niesen_from_Thunersee.jpg/1280px-Niesen_from_Thunersee.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Hinterstockensee.jpg/1280px-Hinterstockensee.jpg"
+        ],
+        i18n: {
+          de: {
+            title: "Niesen & Stockhorn Gipfeltour",
+            subtitle: "Die Schweizer Pyramide & Panorama-Bergseen im Simmental",
+            schedule: [
+              { time: "09:00", title: "Zug bis Mülenen / Erlenbach im Simmental", desc: "Haltestelle liegt direkt vor der Talstation." },
+              { time: "10:15", title: "Gipfelanstieg & 360°-Alpenpanorama", desc: "Blick über Thunersee, Brienzersee und Bern." },
+              { time: "13:00", title: "Mittagspause am Hinterstockensee", desc: "Ruhige Bergsee-Idylle abseits der Massen." },
+              { time: "16:30", title: "Talwanderung & ÖV-Rückreise", desc: "Spart Bergbahnkosten und hält fit." }
+            ]
+          },
+          en: {
+            title: "Niesen & Stockhorn Summit Tour",
+            subtitle: "The Swiss Pyramid & Mountain Lakes in Simmental",
+            schedule: [
+              { time: "09:00", title: "Train to Mülenen / Erlenbach in Simmental", desc: "Station is right next to the trailhead." },
+              { time: "10:15", title: "Summit hike & 360° Alpine views", desc: "Views across Lake Thun, Lake Brienz, and Bern." },
+              { time: "13:00", title: "Lunch break at Lake Hinterstockensee", desc: "Peaceful mountain lake away from crowds." },
+              { time: "16:30", title: "Valley descent & train home", desc: "Saves cable car fees and keeps you active." }
+            ]
+          },
+          fr: {
+            title: "Randonnée au Niesen & Stockhorn",
+            subtitle: "La pyramide suisse & lacs d'altitude dans le Simmental",
+            schedule: [
+              { time: "09:00", title: "Train jusqu'à Mülenen / Erlenbach", desc: "Gare située juste au départ des sentiers." },
+              { time: "10:15", title: "Ascension & panorama à 360°", desc: "Vue sur les lacs de Thoune, Brienz et Berne." },
+              { time: "13:00", title: "Pause au lac Hinterstockensee", desc: "Cadre paisible au bord de l'eau." },
+              { time: "16:30", title: "Descente à pied & retour en train", desc: "Économise le téléphérique." }
+            ]
+          },
+          uk: {
+            title: "Вершини Нізен і Штокгорн",
+            subtitle: "Швейцарська піраміда та гірські озера в Зімменталі",
+            schedule: [
+              { time: "09:00", title: "Поїзд до Мюленена / Ерленбаха", desc: "Зупинка розташована прямо біля початку маршруту." },
+              { time: "10:15", title: "Підйом та панорама Альп на 360°", desc: "Вид на Тунське та Брієнцьке озера." },
+              { time: "13:00", title: "Відпочинок біля озера Гінтерштокензе", desc: "Тихе гірське озеро подалі від натовпів." },
+              { time: "16:30", title: "Спуск у долину та поїзд назад", desc: "Економія на канатній дорозі." }
+            ]
+          }
+        }
+      },
+      {
+        id: "aareschlucht",
+        category: "berge",
+        pricePerPerson: 34,
+        co2PerPerson: 4.1,
+        savedPercent: 80,
+        images: [
+          "https://www.ausflugsziele.ch/wp-content/uploads/2013/02/B199903_1_by.davidbirri.jpg",
+          "https://madeinbern.com/fileadmin/_processed_/7/7/csm_reichenbachfall-jungfrau-region-schweiz-tourismus-ivo-scholz_88d907d238.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Aareschlucht_2011.jpg/1280px-Aareschlucht_2011.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Reichenbachfall_Meiringen.jpg/1280px-Reichenbachfall_Meiringen.jpg"
+        ],
+        i18n: {
+          de: {
+            title: "Aareschlucht Meiringen & Reichenbachfall",
+            subtitle: "1.4 km lange Felsenschlucht & tobende Wasserfälle im Haslital",
+            schedule: [
+              { time: "09:15", title: "Zentralbahn nach Meiringen / Aareschlucht West", desc: "Eigene Bahnhaltestelle direkt am Eingang." },
+              { time: "10:00", title: "Durchquerung der Aareschlucht", desc: "Über sichere Stege und Tunnel durch bis zu 200 m hohe Felswände." },
+              { time: "12:30", title: "Picknick & Abstecher zum Reichenbachfall", desc: "Bekannt aus den Sherlock-Holmes-Geschichten." },
+              { time: "15:45", title: "Rückfahrt ab Meiringen", desc: "Kurze Reisezeit, kleines Budget, grosses Erlebnis." }
+            ]
+          },
+          en: {
+            title: "Aare Gorge Meiringen & Reichenbach Falls",
+            subtitle: "1.4 km Limestone Gorge & Roaring Waterfalls in Haslital",
+            schedule: [
+              { time: "09:15", title: "Zentralbahn train to Aareschlucht West", desc: "Dedicated train stop right at the gorge entrance." },
+              { time: "10:00", title: "Walk through the Aare Gorge", desc: "Wooden walkways & tunnels between 200m-high rock walls." },
+              { time: "12:30", title: "Picnic & Reichenbach Falls visit", desc: "Famous setting from the Sherlock Holmes stories." },
+              { time: "15:45", title: "Return train from Meiringen", desc: "Short travel time, small budget, big adventure." }
+            ]
+          },
+          fr: {
+            title: "Gorges de l'Aar & Chutes du Reichenbach",
+            subtitle: "Gorge rocheuse de 1,4 km & cascades à Meiringen",
+            schedule: [
+              { time: "09:15", title: "Train Zentralbahn jusqu'à Aareschlucht West", desc: "Arrêt de train juste devant l'entrée des gorges." },
+              { time: "10:00", title: "Traversée des gorges de l'Aar", desc: "Passerelles sécurisées entre des falaises de 200 m." },
+              { time: "12:30", title: "Pique-nique & chutes du Reichenbach", desc: "Célèbres pour l'histoire de Sherlock Holmes." },
+              { time: "15:45", title: "Retour depuis Meiringen", desc: "Petit budget et grand dépaysement." }
+            ]
+          },
+          uk: {
+            title: "Ущелина Ааре в Майрінгені та водоспад Райхенбах",
+            subtitle: "Скельна ущелина довжиною 1,4 км та потужні водоспади",
+            schedule: [
+              { time: "09:15", title: "Поїзд Zentralbahn до зупинки Aareschlucht West", desc: "Залізнична зупинка прямо біля входу в ущелину." },
+              { time: "10:00", title: "Прогулянка ущелиною Ааре", desc: "Безпечні містки й тунелі між скелями висотою 200 м." },
+              { time: "12:30", title: "Пікнік та водоспад Райхенбах", desc: "Відоме місце з історій про Шерлока Холмса." },
+              { time: "15:45", title: "Повернення поїздом із Майрінгена", desc: "Невеликий бюджет і яскраві враження." }
+            ]
+          }
+        }
+      },
+
+      // SEE & NATUR
+      {
+        id: "thunersee-spiez",
+        category: "natur",
+        pricePerPerson: 29,
+        co2PerPerson: 2.6,
+        savedPercent: 85,
+        images: [
+          "https://dam.destination.one/192169/2f36ef406592616867dd59e838081af5b6320cf26b1e0e0d9e3bd30efe2f3420/.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/6/65/Aerial_image_of_Lake_Thun_%28view_from_the_east%29.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Schloss_Spiez_Thunersee.jpg/1280px-Schloss_Spiez_Thunersee.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Thun_Schloss_und_Aare.jpg/1280px-Thun_Schloss_und_Aare.jpg"
+        ],
+        i18n: {
+          de: {
+            title: "Thunersee: Spiez & Strandbäder-Hopping",
+            subtitle: "Schlossbucht Spiez, Faulensee & Strandbad Thun per Schiff & Zug",
+            schedule: [
+              { time: "09:30", title: "Zug nach Spiez & Spaziergang durch die Rebberge", desc: "Blick auf das Schloss Spiez und die schönste Bucht Europas." },
+              { time: "11:15", title: "Uferweg Spiez – Faulensee & Badestopp", desc: "Gratis-Badeplätze und kristallklares Thunersee-Wasser." },
+              { time: "13:30", title: "Picknick am Seeufer", desc: "Mit Blick auf Niesen und Stockhorn." },
+              { time: "15:30", title: "Weiter ins Strandbad Thun (Strämu)", desc: "Abkühlung mit Alpenpanorama vor der Heimfahrt ab Bahnhof Thun." }
+            ]
+          },
+          en: {
+            title: "Lake Thun: Spiez & Lakeside Lidos",
+            subtitle: "Spiez Castle Bay, Faulensee & Thun Beach by Train & Boat",
+            schedule: [
+              { time: "09:30", title: "Train to Spiez & vineyard walk", desc: "Views of Spiez Castle and Europe's most beautiful bay." },
+              { time: "11:15", title: "Lakeside path Spiez – Faulensee & swim", desc: "Free swimming spots in crystal-clear Lake Thun." },
+              { time: "13:30", title: "Lakeside picnic", desc: "Overlooking Mount Niesen and Stockhorn." },
+              { time: "15:30", title: "Strandbad Thun (Strämu)", desc: "Afternoon swim with Alpine views before taking the train from Thun." }
+            ]
+          },
+          fr: {
+            title: "Lac de Thoune : Spiez & Plages du lac",
+            subtitle: "Baie du château de Spiez, Faulensee & plage de Thoune",
+            schedule: [
+              { time: "09:30", title: "Train vers Spiez & balade dans les vignes", desc: "Vue sur le château de Spiez et sa magnifique baie." },
+              { time: "11:15", title: "Sentier côtier Spiez – Faulensee & baignade", desc: "Accès gratuit aux plages du lac de Thoune." },
+              { time: "13:30", title: "Pique-nique au bord de l'eau", desc: "Face au Niesen et au Stockhorn." },
+              { time: "15:30", title: "Plage de Thoune (Strämu)", desc: "Baignade avec panorama alpin avant le train retour." }
+            ]
+          },
+          uk: {
+            title: "Тунське озеро: Шпіц та пляжі узбережжя",
+            subtitle: "Бухта замку Шпіц, Фаулензе та пляж Туна поїздом і кораблем",
+            schedule: [
+              { time: "09:30", title: "Поїзд до Шпіца та прогулянка виноградниками", desc: "Вид на замок Шпіц і мальовничу затоку." },
+              { time: "11:15", title: "Стежка вздовж берега Шпіц – Фаулензе", desc: "Безкоштовні місця для купання в кришталевій воді." },
+              { time: "13:30", title: "Пікнік на березі озера", desc: "З видом на вершини Нізен і Штокгорн." },
+              { time: "15:30", title: "Пляж Strandbad Thun (Strämu)", desc: "Купання з панорамою Альп перед поїздом додому з Туна." }
+            ]
+          }
+        }
+      },
+      {
+        id: "cinque-terre-italien",
+        category: "natur",
+        pricePerPerson: 118,
+        co2PerPerson: 14.5,
+        savedPercent: 74,
+        images: [
+          "https://www.girosole.com/wp-content/uploads/2017/10/vernazza-700x500.jpg",
+          "https://www.cinqueterre.eu.com/images/stories/web/manarola/manarola-cinque-terre-1200.webp",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Monterosso_al_Mare_-_Cinque_Terre.jpg/1280px-Monterosso_al_Mare_-_Cinque_Terre.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Riomaggiore_Cinque_Terre.jpg/1280px-Riomaggiore_Cinque_Terre.jpg"
+        ],
+        i18n: {
+          de: {
+            title: "Italien: Cinque Terre Küstenwanderung",
+            subtitle: "Direktzug ab der Schweiz ans Mittelmeer & bunte Küstendörfer",
+            schedule: [
+              { time: "07:30", title: "EuroCity ab Schweiz nach Mailand & La Spezia", desc: "Entspannt durch den Gotthard ans Ligurische Meer." },
+              { time: "13:00", title: "Küstenpfad Monterosso – Vernazza", desc: "Spektakuläre Aussicht über Olivenhaine und Steilküste." },
+              { time: "16:00", title: "Focaccia-Picknick & Baden in Manarola", desc: "Günstiges Streetfood direkt am Hafen." },
+              { time: "19:30", title: "Sonnenuntergang über dem Mittelmeer", desc: "Regionalzug verbindet alle fünf Dörfer im Minutentakt." }
+            ]
+          },
+          en: {
+            title: "Italy: Cinque Terre Coastal Hike",
+            subtitle: "Direct Train from Switzerland to the Mediterranean & Colorful Villages",
+            schedule: [
+              { time: "07:30", title: "EuroCity train from Switzerland to La Spezia", desc: "Scenic ride through the Gotthard to the Ligurian Sea." },
+              { time: "13:00", title: "Coastal trail Monterosso – Vernazza", desc: "Stunning views across olive groves and cliffs." },
+              { time: "16:00", title: "Focaccia picnic & swim in Manarola", desc: "Affordable local street food by the harbor." },
+              { time: "19:30", title: "Mediterranean sunset", desc: "Local trains connect all five villages every few minutes." }
+            ]
+          },
+          fr: {
+            title: "Italie : Randonnée côtière aux Cinque Terre",
+            subtitle: "Train direct depuis la Suisse vers la Méditerranée",
+            schedule: [
+              { time: "07:30", title: "Train EuroCity vers Milan & La Spezia", desc: "Traversée du Gothard jusqu'à la mer Ligure." },
+              { time: "13:00", title: "Sentier côtier Monterosso – Vernazza", desc: "Vue spectaculaire sur les oliviers et falaises." },
+              { time: "16:00", title: "Pique-nique focaccia & baignade à Manarola", desc: "Cuisine locale abordable au bord du port." },
+              { time: "19:30", title: "Coucher de soleil sur la Méditerranée", desc: "Train régional reliant les cinq villages." }
+            ]
+          },
+          uk: {
+            title: "Італія: Узбережжя Чінкве-Терре",
+            subtitle: "Прямий поїзд зі Швейцарії до Середземного моря та кольорових селищ",
+            schedule: [
+              { time: "07:30", title: "Поїзд EuroCity зі Швейцарії до Ла-Спеції", desc: "Подорож через Готтард до Лігурійського моря." },
+              { time: "13:00", title: "Прибережна стежка Монтероссо – Вернацца", desc: "Неймовірні краєвиди на скелі та оливкові гаї." },
+              { time: "16:00", title: "Пікнік із фокачею та купання в Манаролі", desc: "Смачна й доступна вулична їжа біля гавані." },
+              { time: "19:30", title: "Захід сонця над Середземним морем", desc: "Регіональні поїзди з'єднують усі п'ять селищ." }
+            ]
+          }
+        }
+      },
+      {
+        id: "costa-brava-spanien",
+        category: "natur",
+        pricePerPerson: 135,
+        co2PerPerson: 18.2,
+        savedPercent: 76,
+        images: [
+          "https://www.hotelaiguablava.com/media/costa-brava/begur/medium/02-calas-playas-a-pie-del-hotel.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Cala_Aiguablava_-_Begur.jpg/1280px-Cala_Aiguablava_-_Begur.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Sa_Tuna_Begur.jpg/1280px-Sa_Tuna_Begur.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Castell_de_Begur.jpg/1280px-Castell_de_Begur.jpg"
+        ],
+        i18n: {
+          de: {
+            title: "Spanien: Costa Brava & Buchten von Begur",
+            subtitle: "TGV-Bahnreise nach Girona & türkisblaue Naturbuchten",
+            schedule: [
+              { time: "08:00", title: "TGV Lyria Richtung Südfrankreich & Girona", desc: "Klimafreundlich ohne Kurzstreckenflug ans Mittelmeer." },
+              { time: "14:00", title: "Küstenwanderweg Camí de Ronda", desc: "Versteckte Pinienbuchten wie Cala Aiguablava entdecken." },
+              { time: "17:00", title: "Schnorcheln & Strand-Picknick", desc: "Frische Früchte und Tapas vom lokalen Markt." },
+              { time: "20:00", title: "Abendspaziergang durch die Altstadt von Begur", desc: "Günstige Eco-Hostels in Küstennähe." }
+            ]
+          },
+          en: {
+            title: "Spain: Costa Brava & Coves of Begur",
+            subtitle: "High-Speed Rail to Girona & Turquoise Pine Coves",
+            schedule: [
+              { time: "08:00", title: "TGV Lyria towards Southern France & Girona", desc: "Climate-friendly rail trip without short-haul flights." },
+              { time: "14:00", title: "Camí de Ronda Coastal Path", desc: "Discover hidden pine coves like Cala Aiguablava." },
+              { time: "17:00", title: "Snorkeling & beach picnic", desc: "Fresh fruit and tapas from the local market." },
+              { time: "20:00", title: "Evening stroll in Begur Old Town", desc: "Budget-friendly eco-hostels near the coast." }
+            ]
+          },
+          fr: {
+            title: "Espagne : Costa Brava & Criques de Begur",
+            subtitle: "Voyage en TGV vers Gérone & criques turquoise",
+            schedule: [
+              { time: "08:00", title: "TGV Lyria vers le sud de la France & Gérone", desc: "Sans avion court-courrier jusqu'à la Méditerranée." },
+              { time: "14:00", title: "Sentier côtier Camí de Ronda", desc: "Découverte de criques sauvages comme Cala Aiguablava." },
+              { time: "17:00", title: "Snorkeling & pique-nique sur la plage", desc: "Fruits frais et tapas du marché local." },
+              { time: "20:00", title: "Balade dans la vieille ville de Begur", desc: "Auberges écologiques abordables près de la mer." }
+            ]
+          },
+          uk: {
+            title: "Іспанія: Коста-Брава та бухти Бегура",
+            subtitle: "Швидкісний поїзд TGV до Жирони та бірюзові бухти",
+            schedule: [
+              { time: "08:00", title: "Поїзд TGV Lyria через Францію до Жирони", desc: "Екологічна подорож до моря без авіаперельотів." },
+              { time: "14:00", title: "Прибережна стежка Camí de Ronda", desc: "Соснові бухти, як-от Кала-Айгуаблава." },
+              { time: "17:00", title: "Снорклінг і пляжний пікнік", desc: "Свіжі фрукти та тапас із місцевого ринку." },
+              { time: "20:00", title: "Вечірня прогулянка старим містом Бегур", desc: "Доступні еко-хостели біля узбережжя." }
+            ]
+          }
+        }
+      },
+
+      // STADT
+      {
+        id: "budapest",
+        category: "stadt",
+        pricePerPerson: 129,
+        co2PerPerson: 19.4,
+        savedPercent: 82,
+        images: [
+          "https://www.gonext.com/wp-content/uploads/2024/05/iStock-1459738027-scaled.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/6/6a/Hal%C3%A1szb%C3%A1stya_2017.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Sz%C3%A9chenyi_Chain_Bridge_Budapest.jpg/1280px-Sz%C3%A9chenyi_Chain_Bridge_Budapest.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Budapest_Parliament_at_night.jpg/1280px-Budapest_Parliament_at_night.jpg"
+        ],
+        i18n: {
+          de: {
+            title: "Budapest: Donau-Panorama & Thermalquellen",
+            subtitle: "Mit dem ÖBB Nightjet direkt ins Herz von Ungarn",
+            schedule: [
+              { time: "08:30", title: "Ankunft mit dem Nachtzug in Budapest Keleti", desc: "Übernachtung im Zug spart Hotelkosten und 82% CO₂ vs. Flug." },
+              { time: "10:00", title: "Fischerbastei & Burgviertel Buda", desc: "Kostenlose Aussichtspunkte über Parlament und Kettenbrücke." },
+              { time: "13:30", title: "Günstiges Mittagessen in der Grossen Markthalle", desc: "Authentisches Lángos und ungarische Spezialitäten." },
+              { time: "16:30", title: "Spaziergang auf der autofreien Margareteninsel", desc: "Grüne Oase mitten in der Donau." }
+            ]
+          },
+          en: {
+            title: "Budapest: Danube Panorama & Thermal Springs",
+            subtitle: "Overnight ÖBB Nightjet Straight into the Heart of Hungary",
+            schedule: [
+              { time: "08:30", title: "Nightjet arrival at Budapest Keleti", desc: "Sleeping on the train saves hotel costs and 82% CO₂ vs. flying." },
+              { time: "10:00", title: "Fisherman's Bastion & Buda Castle District", desc: "Free panoramic views over Parliament and the Chain Bridge." },
+              { time: "13:30", title: "Affordable lunch at the Great Market Hall", desc: "Authentic Hungarian Lángos and local dishes." },
+              { time: "16:30", title: "Walk on car-free Margaret Island", desc: "Green park oasis right in the middle of the Danube." }
+            ]
+          },
+          fr: {
+            title: "Budapest : Panorama du Danube & Thermes",
+            subtitle: "En train de nuit ÖBB Nightjet au cœur de la Hongrie",
+            schedule: [
+              { time: "08:30", title: "Arrivée en train de nuit à Budapest Keleti", desc: "Économise une nuit d'hôtel et 82% de CO₂ par rapport à l'avion." },
+              { time: "10:00", title: "Bastion des Pêcheurs & quartier du château", desc: "Vues gratuites sur le Parlement et le pont des Chaînes." },
+              { time: "13:30", title: "Déjeuner économique aux Grandes Halles", desc: "Spécialités hongroises authentiques." },
+              { time: "16:30", title: "Balade sur l'île Marguerite sans voiture", desc: "Oasis verte au milieu du Danube." }
+            ]
+          },
+          uk: {
+            title: "Будапешт: Панорама Дунаю та термальні джерела",
+            subtitle: "Нічним поїздом ÖBB Nightjet прямо в серце Угорщини",
+            schedule: [
+              { time: "08:30", title: "Прибуття нічним поїздом у Будапешт Келеті", desc: "Ніч у поїзді економить готель і 82% CO₂ порівняно з літаком." },
+              { time: "10:00", title: "Рибальський бастіон і замковий квартал Буди", desc: "Безкоштовні оглядові майданчики на Парламент і Ланцюговий міст." },
+              { time: "13:30", title: "Бюджетний обід на Центральному ринку", desc: "Справжній угорський лангош та місцеві страви." },
+              { time: "16:30", title: "Прогулянка островом Маргіт без авто", desc: "Зелений парк посеред Дунаю." }
+            ]
+          }
+        }
+      },
+      {
+        id: "berlin",
+        category: "stadt",
+        pricePerPerson: 112,
+        co2PerPerson: 15.8,
+        savedPercent: 84,
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/a/a6/Brandenburger_Tor_abends.jpg",
+          "https://www.berlin.de/binaries/asset/image_assets/5504467/ratio_4_3/1572007956/800x600/",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Reichstag_building_Berlin_view_from_west_before_sunset.jpg/1280px-Reichstag_building_Berlin_view_from_west_before_sunset.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Berliner_Fernsehturm_2019.jpg/1280px-Berliner_Fernsehturm_2019.jpg"
+        ],
+        i18n: {
+          de: {
+            title: "Berlin: Spree, Kultur & Kiez-Entdeckung",
+            subtitle: "Direkt-ICE / Nachtzug ab Basel & Zürich nach Berlin Hbf",
+            schedule: [
+              { time: "09:00", title: "Ankunft Berlin Hauptbahnhof", desc: "Mit dem ÖV-Tagesticket durch die ganze Hauptstadt." },
+              { time: "10:30", title: "Brandenburger Tor, Reichstag & Tiergarten", desc: "Kostenlose Reichstagskuppel-Besichtigung mit Voranmeldung." },
+              { time: "13:30", title: "Streetfood-Lunch in Kreuzberg", desc: "Preiswerte, vielseitige Küche an der Spree." },
+              { time: "16:00", title: "East Side Gallery & Tempelhofer Feld", desc: "Sonnenuntergang auf dem ehemaligen Flughafen-Park." }
+            ]
+          },
+          en: {
+            title: "Berlin: Spree River, Culture & Neighborhoods",
+            subtitle: "Direct ICE / Night Train from Basel & Zurich to Berlin Hbf",
+            schedule: [
+              { time: "09:00", title: "Arrival at Berlin Central Station", desc: "Explore the entire capital with a public transit day pass." },
+              { time: "10:30", title: "Brandenburg Gate, Reichstag & Tiergarten", desc: "Free Reichstag dome visit with advance registration." },
+              { time: "13:30", title: "Street food lunch in Kreuzberg", desc: "Affordable, diverse cuisine along the Spree." },
+              { time: "16:00", title: "East Side Gallery & Tempelhofer Feld", desc: "Sunset in Berlin's huge former airport park." }
+            ]
+          },
+          fr: {
+            title: "Berlin : Spree, Culture & Quartiers",
+            subtitle: "ICE direct / train de nuit depuis Bâle & Zurich vers Berlin Hbf",
+            schedule: [
+              { time: "09:00", title: "Arrivée à Berlin Hauptbahnhof", desc: "Déplacements illimités avec le billet journalier." },
+              { time: "10:30", title: "Porte de Brandebourg, Reichstag & Tiergarten", desc: "Visite gratuite de la coupole du Reichstag sur réservation." },
+              { time: "13:30", title: "Déjeuner street-food à Kreuzberg", desc: "Cuisine variée et économique au bord de la Spree." },
+              { time: "16:00", title: "East Side Gallery & Tempelhofer Feld", desc: "Coucher de soleil sur l'ancien aéroport." }
+            ]
+          },
+          uk: {
+            title: "Берлін: Шпрее, культура та колоритні райони",
+            subtitle: "Прямий ICE / нічний поїзд із Базеля та Цюриха до Berlin Hbf",
+            schedule: [
+              { time: "09:00", title: "Прибуття на головний вокзал Берліна", desc: "Денний квиток на весь громадський транспорт столиці." },
+              { time: "10:30", title: "Бранденбурзькі ворота, Рейхстаг і Тіргартен", desc: "Безкоштовний вхід під купол Рейхстагу за реєстрацією." },
+              { time: "13:30", title: "Стрітфуд-обід у Кройцберзі", desc: "Смачна та недорога кухня біля річки Шпрее." },
+              { time: "16:00", title: "East Side Gallery та парк Темпельгоф", desc: "Захід сонця на території колишнього аеропорту." }
+            ]
+          }
+        }
+      },
+      {
+        id: "prag",
+        category: "stadt",
+        pricePerPerson: 105,
+        co2PerPerson: 16.1,
+        savedPercent: 80,
+        images: [
+          "https://www.grayline.com/wp-content/uploads/2023/11/shutterstock_1542260735-scaled.jpg",
+          "https://www.amazingczechia.com/wp-content/uploads/2018/09/prague-old-town-square-20-elevated-view.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Prague_Castle_from_Vltava.jpg/1280px-Prague_Castle_from_Vltava.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Astronomical_Clock_Prague.jpg/1280px-Astronomical_Clock_Prague.jpg"
+        ],
+        i18n: {
+          de: {
+            title: "Prag: Altstadt, Karlsbrücke & Moldau-Ufer",
+            subtitle: "Preiswerter Citytrip per Bahn nach Tschechien",
+            schedule: [
+              { time: "09:15", title: "Zugankunft Praha hlavní nádraží", desc: "Direkt im Zentrum – alles zu Fuss oder per Tram erreichbar." },
+              { time: "10:30", title: "Altstädter Ring & Karlsbrücke", desc: "Historische Gassen ohne zusätzliche Eintrittskosten." },
+              { time: "13:00", title: "Böhmisches Mittagsmenü im Kiez-Bistro", desc: "Sehr budgetfreundliche Preise abseits der Hauptplätze." },
+              { time: "15:30", title: "Aufstieg zum Letná-Park & Prager Burg", desc: "Bester Panoramablick über die Brücken der Moldau." }
+            ]
+          },
+          en: {
+            title: "Prague: Old Town, Charles Bridge & Vltava River",
+            subtitle: "Budget-Friendly Rail City Trip to the Czech Republic",
+            schedule: [
+              { time: "09:15", title: "Train arrival at Praha hlavní nádraží", desc: "Right in the center – explore on foot or by tram." },
+              { time: "10:30", title: "Old Town Square & Charles Bridge", desc: "Historic cobblestone lanes with zero entry fees." },
+              { time: "13:00", title: "Bohemian lunch menu in a local bistro", desc: "Very budget-friendly prices away from tourist traps." },
+              { time: "15:30", title: "Letná Park & Prague Castle walk", desc: "Best panoramic view over the bridges of the Vltava." }
+            ]
+          },
+          fr: {
+            title: "Prague : Vieille Ville, Pont Charles & Vltava",
+            subtitle: "Escapade urbaine économique en train",
+            schedule: [
+              { time: "09:15", title: "Arrivée en train à Praha hlavní nádraží", desc: "En plein centre – tout est accessible à pied ou en tram." },
+              { time: "10:30", title: "Place de la Vieille-Ville & Pont Charles", desc: "Ruelles historiques sans frais d'entrée." },
+              { time: "13:00", title: "Menu de midi tchèque dans un bistrot local", desc: "Tarifs très abordables hors des grandes places." },
+              { time: "15:30", title: "Parc Letná & Château de Prague", desc: "Plus belle vue panoramique sur les ponts de Prague." }
+            ]
+          },
+          uk: {
+            title: "Прага: Старе місто, Карлів міст і набережна Влтави",
+            subtitle: "Бюджетна подорож поїздом до Чехії",
+            schedule: [
+              { time: "09:15", title: "Прибуття поїздом на вокзал Praha hlavní nádraží", desc: "Прямо в центрі міста — усе поруч пішки або трамваєм." },
+              { time: "10:30", title: "Староміська площа та Карлів міст", desc: "Історичні вулички без додаткових витрат на квитки." },
+              { time: "13:00", title: "Чеський обід у затишному місцевому бістро", desc: "Дуже доступні ціни подалі від туристичних площ." },
+              { time: "15:30", title: "Парк Летна та Празький Град", desc: "Найкращий панорамний вид на мости через Влтаву." }
+            ]
+          }
+        }
+      },
+      {
+        id: "paris",
+        category: "stadt",
+        pricePerPerson: 124,
+        co2PerPerson: 8.9,
+        savedPercent: 89,
+        images: [
+          "https://cdn.citywonders.com/media/18640/paris_seine-river-cruise-eiffel-tower_paris-guided-tours.jpg?anchor=center&mode=crop&width=555&height=346",
+          "https://pariswebservices.com/wp-content/uploads/2018/01/ml-05-louvre-fontain.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/800px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Sacre-Coeur_Montmartre_Paris.jpg/1280px-Sacre-Coeur_Montmartre_Paris.jpg"
+        ],
+        i18n: {
+          de: {
+            title: "Paris: Seine-Ufer, Montmartre & Eiffelturm",
+            subtitle: "In nur ca. 4 Stunden mit dem TGV Lyria ab der Schweiz",
+            schedule: [
+              { time: "10:30", title: "TGV-Ankunft Paris Gare de Lyon", desc: "Schnell, komfortabel und 89% weniger CO₂ als das Flugzeug." },
+              { time: "12:00", title: "Baguette- & Crêpe-Picknick am Champ de Mars", desc: "Mittagessen mit direktem Blick auf den Eiffelturm." },
+              { time: "14:30", title: "Spaziergang entlang der Seine zum Louvre", desc: "Kostenlose Kunst- und Architektur-Highlights." },
+              { time: "17:30", title: "Künstlerviertel Montmartre & Sacré-Cœur", desc: "Sonnenuntergang über den Dächern von Paris." }
+            ]
+          },
+          en: {
+            title: "Paris: Seine Riverbanks, Montmartre & Eiffel Tower",
+            subtitle: "Only ~4 Hours by High-Speed TGV Lyria from Switzerland",
+            schedule: [
+              { time: "10:30", title: "TGV arrival at Paris Gare de Lyon", desc: "Fast, comfortable, and 89% less CO₂ than flying." },
+              { time: "12:00", title: "Baguette & crêpe picnic at Champ de Mars", desc: "Lunch with a direct view of the Eiffel Tower." },
+              { time: "14:30", title: "Walk along the Seine to the Louvre", desc: "Free architecture and riverside art highlights." },
+              { time: "17:30", title: "Montmartre & Sacré-Cœur", desc: "Sunset overlooking the rooftops of Paris." }
+            ]
+          },
+          fr: {
+            title: "Paris : Quais de Seine, Montmartre & Tour Eiffel",
+            subtitle: "En seulement ~4h avec le TGV Lyria depuis la Suisse",
+            schedule: [
+              { time: "10:30", title: "Arrivée TGV à Paris Gare de Lyon", desc: "Rapide, confortable et 89% de CO₂ en moins que l'avion." },
+              { time: "12:00", title: "Pique-nique baguette & crêpe au Champ-de-Mars", desc: "Déjeuner avec vue directe sur la Tour Eiffel." },
+              { time: "14:30", title: "Balade le long de la Seine jusqu'au Louvre", desc: "Architecture et patrimoine gratuits." },
+              { time: "17:30", title: "Quartier de Montmartre & Sacré-Cœur", desc: "Coucher de soleil sur les toits de Paris." }
+            ]
+          },
+          uk: {
+            title: "Париж: Набережна Сени, Монмартр і Ейфелева вежа",
+            subtitle: "Лише ~4 години швидкісним поїздом TGV Lyria зі Швейцарії",
+            schedule: [
+              { time: "10:30", title: "Прибуття TGV на вокзал Paris Gare de Lyon", desc: "Швидко, комфортно і на 89% менше CO₂, ніж літаком." },
+              { time: "12:00", title: "Пікнік із багетом і крепами на Марсовому полі", desc: "Обід із прямим видом на Ейфелеву вежу." },
+              { time: "14:30", title: "Прогулянка вздовж Сени до Лувру", desc: "Безкоштовні архітектурні перлини вздовж річки." },
+              { time: "17:30", title: "Квартал художників Монмартр і Сакре-Кер", desc: "Захід сонця над дахами Парижа." }
+            ]
+          }
+        }
+      }
+    ];
+
+    let currentFilter = "alle";
+    let wishlist = [];
+    let activeTrip = null;
+    let currentSlideIndex = 0;
+
+    function getCategoryBadgeText(cat) {
+      const t = translations[currentLang];
+      if (cat === "berge") return t.filterMountains;
+      if (cat === "natur") return t.filterNature;
+      if (cat === "stadt") return t.filterCity;
+      return cat;
+    }
+
+    // Sprache wechseln (DE / EN / FR / UK)
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      // Aktiven Sprach-Button hervorheben
+      ["de", "en", "fr", "uk"].forEach((code) => {
+        const btn = document.getElementById(`lang-btn-${code}`);
+        if (btn) {
+          if (code === lang) {
+            btn.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-[#0c2a18] text-white cursor-pointer transition-colors";
+          } else {
+            btn.className = "px-2.5 py-1 rounded-full text-xs font-bold text-[#0c2a18] hover:bg-[#eaf8ee] cursor-pointer transition-colors";
+          }
+        }
+      });
+
+      const dict = translations[lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      updateHeroOffer();
+      renderTrips();
+      calculateTrip();
+      renderWishlistItems();
+      if (activeTrip && !document.getElementById("trip-modal").classList.contains("hidden")) {
+        openTripModal(activeTrip.id);
+      }
+    }
+
+    // Hero Top-Angebot (1-10 Personen)
+    function updateHeroOffer() {
+      const dict = translations[currentLang];
+      const persons = parseInt(document.getElementById("hero-persons-slider").value, 10);
+      const baseTrip = tripsData[0];
+      const localized = baseTrip.i18n[currentLang];
+      const totalCHF = baseTrip.pricePerPerson * persons;
+      const actualCO2 = (baseTrip.co2PerPerson * persons).toFixed(1);
+      const savedCO2 = Math.round(persons * 17);
+
+      document.getElementById("hero-offer-title").textContent = localized.title;
+      document.getElementById("hero-offer-subtitle").textContent = localized.subtitle;
+      document.getElementById("hero-persons-label").textContent =
+        persons === 1 ? dict.personSingular : dict.personPlural.replace("{n}", persons);
+      document.getElementById("hero-total-price").textContent = `CHF ${totalCHF}.–`;
+      document.getElementById("hero-per-person").textContent = `CHF ${baseTrip.pricePerPerson}.– p.P.`;
+      document.getElementById("hero-co2-saved").textContent = `${savedCO2} kg`;
+      document.getElementById("hero-co2-actual").textContent = dict.onlyEmissions.replace("{n}", actualCO2);
+    }
+
+    // Filter setzen
+    function setFilter(filter) {
+      currentFilter = filter;
+      ["alle", "berge", "natur", "stadt"].forEach((key) => {
+        const btn = document.getElementById(`btn-filter-${key}`);
+        if (btn) {
+          if (key === filter) {
+            btn.className = "ms-pill bg-[#0c2a18] text-white px-4 py-1.5 text-sm font-bold cursor-pointer";
+          } else {
+            btn.className = "ms-pill bg-[#eaf8ee] text-[#0c2a18] px-4 py-1.5 text-sm font-bold cursor-pointer";
+          }
+        }
+      });
+      renderTrips();
+    }
+
+    // Trip-Karten rendern
+    function renderTrips() {
+      const dict = translations[currentLang];
+      const grid = document.getElementById("trips-grid");
+      const persons = parseInt(document.getElementById("plans-persons").value, 10);
+      const filtered = currentFilter === "alle"
+        ? tripsData
+        : tripsData.filter((t) => t.category === currentFilter);
+
+      grid.innerHTML = filtered.map((trip, index) => {
+        const localized = trip.i18n[currentLang];
+        const totalPrice = trip.pricePerPerson * persons;
+        const totalCO2 = (trip.co2PerPerson * persons).toFixed(1);
+        const isSaved = wishlist.includes(trip.id);
+        const tiltClass = index % 2 === 0 ? "ms-card-tilt-left" : "ms-card-tilt-right";
+
+        return `
+          <div class="ms-card ${tiltClass} overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-48 border-b-2 border-[#0c2a18] bg-[#eaf8ee]">
+                <img src="${trip.images[0]}" alt="${localized.title}" onerror="this.src='https://placehold.co/800x450/eaf8ee/0c2a18?text=${encodeURIComponent(localized.title)}'" class="w-full h-full object-cover" />
+                <span class="absolute top-3 left-3 bg-[#ffd952] border-2 border-[#0c2a18] rounded-full px-3 py-0.5 text-xs font-bold">${getCategoryBadgeText(trip.category)}</span>
+                <span class="absolute top-3 right-3 bg-[#a7f46a] border-2 border-[#0c2a18] rounded-full px-3 py-0.5 text-xs font-bold">-${trip.savedPercent}% CO₂</span>
+              </div>
+
+              <div class="p-5">
+                <h3 class="text-xl font-bold mb-1">${localized.title}</h3>
+                <p class="text-xs text-[#0c2a18]/75 mb-4">${localized.subtitle}</p>
+
+                <div class="grid grid-cols-2 gap-2.5 bg-[#eaf8ee] border-2 border-[#0c2a18] rounded-2xl p-3 text-center">
+                  <div>
+                    <div class="text-[11px] font-bold text-[#0c2a18]/70">${dict.cardCostLabel.replace("{n}", persons)}</div>
+                    <div class="text-lg font-bold">CHF ${totalPrice}.–</div>
+                  </div>
+                  <div>
+                    <div class="text-[11px] font-bold text-[#0c2a18]/70">${dict.cardCo2Label}</div>
+                    <div class="text-lg font-bold text-[#22a855]">${totalCO2} kg</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-5 pb-5 flex items-center gap-2.5">
+              <button onclick="openTripModal('${trip.id}')" class="flex-1 ms-pill bg-[#0c2a18] text-[#a7f46a] py-2.5 px-4 text-sm font-bold cursor-pointer">
+                ${dict.cardOpenBtn}
+              </button>
+              <button onclick="toggleWishlist('${trip.id}')" class="ms-pill ${isSaved ? "bg-[#ffd952]" : "bg-white"} w-11 h-10 flex items-center justify-center font-bold cursor-pointer">
+                ${isSaved ? "❤️" : "🤍"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Interaktiver CO2- & Kostenrechner
+    function calculateTrip() {
+      const dict = translations[currentLang];
+      const dist = parseInt(document.getElementById("calc-dist").value, 10);
+      const pers = parseInt(document.getElementById("calc-pers").value, 10);
+      const stayPerPers = parseInt(document.getElementById("calc-stay").value, 10);
+      const foodPerPers = parseInt(document.getElementById("calc-food").value, 10);
+
+      document.getElementById("calc-dist-label").textContent = `${dist} km`;
+      document.getElementById("calc-pers-label").textContent =
+        pers === 1 ? dict.pers1 : dict.pers5.replace("5", pers);
+
+      const ovTicketTotal = Math.round(dist * 0.14 * pers);
+      const stayTotal = stayPerPers * pers;
+      const foodTotal = foodPerPers * pers;
+      const ecoCostTotal = ovTicketTotal + stayTotal + foodTotal;
+      const ecoCostPP = Math.round(ecoCostTotal / pers);
+      const ecoCO2 = +(dist * 0.015 * pers).toFixed(1);
+
+      const carFuelAndParking = Math.round(dist * 0.42 + 24);
+      const carCostTotal = carFuelAndParking + stayTotal + Math.round(foodTotal * 1.15);
+      const carCostPP = Math.round(carCostTotal / pers);
+      const carCO2 = +(dist * 0.19).toFixed(1);
+
+      const co2Saved = Math.max(0, +(carCO2 - ecoCO2).toFixed(1));
+      const co2Percent = carCO2 > 0 ? Math.max(0, Math.round((co2Saved / carCO2) * 100)) : 0;
+      const trees = Math.max(1, Math.round(co2Saved / 10));
+      const moneySaved = Math.max(0, carCostTotal - ecoCostTotal);
+
+      document.getElementById("eco-cost-total").textContent = `CHF ${ecoCostTotal}.–`;
+      document.getElementById("eco-cost-pp").textContent = `CHF ${ecoCostPP}.– p.P.`;
+      document.getElementById("eco-co2-total").textContent = `${ecoCO2} kg`;
+      document.getElementById("calc-co2-percent").textContent = `-${co2Percent}% CO₂`;
+
+      document.getElementById("car-cost-total").textContent = `CHF ${carCostTotal}.–`;
+      document.getElementById("car-cost-pp").textContent = `CHF ${carCostPP}.– p.P.`;
+      document.getElementById("car-co2-total").textContent = `${carCO2} kg`;
+
+      document.getElementById("eco-tree-info").textContent =
+        dict.treeSavedMsg.replace("{co2}", co2Saved).replace("{trees}", trees);
+      document.getElementById("eco-money-info").textContent =
+        moneySaved > 0
+          ? dict.moneySavedMsg.replace("{chf}", moneySaved)
+          : dict.noParkStressMsg;
+    }
+
+    // Tagesplan Modal + 4er-Bildercollage & Karussell
+    function openTripModal(tripId) {
+      const trip = tripsData.find((t) => t.id === tripId);
+      if (!trip) return;
+
+      const dict = translations[currentLang];
+      const localized = trip.i18n[currentLang];
+      activeTrip = trip;
+      currentSlideIndex = 0;
+      const persons = parseInt(document.getElementById("plans-persons").value, 10);
+
+      document.getElementById("modal-trip-badge").textContent = getCategoryBadgeText(trip.category);
+      document.getElementById("modal-trip-title").textContent = localized.title;
+      document.getElementById("modal-trip-subtitle").textContent =
+        `${localized.subtitle} • ${dict.modalCalcFor.replace("{n}", persons)}`;
+
+      document.getElementById("modal-price").textContent = `CHF ${trip.pricePerPerson * persons}.–`;
+      document.getElementById("modal-co2").textContent = `${(trip.co2PerPerson * persons).toFixed(1)} kg`;
+      document.getElementById("modal-saved").textContent = `-${trip.savedPercent}% CO₂`;
+
+      document.getElementById("modal-schedule").innerHTML = localized.schedule.map((item) => `
+        <div class="bg-[#eaf8ee] border-2 border-[#0c2a18] rounded-2xl p-3.5 flex items-start gap-3">
+          <span class="bg-[#ffd952] border-2 border-[#0c2a18] rounded-xl px-2.5 py-1 text-xs font-bold shrink-0">${item.time}</span>
+          <div>
+            <div class="font-bold text-sm sm:text-base">${item.title}</div>
+            <div class="text-xs sm:text-sm text-[#0c2a18]/80">${item.desc}</div>
+          </div>
+        </div>
+      `).join("");
+
+      updateModalSaveButton();
+      updateCarousel();
+
+      document.getElementById("trip-modal").classList.remove("hidden");
+    }
+
+    function updateCarousel() {
+      if (!activeTrip) return;
+      const imgs = activeTrip.images;
+      const title = activeTrip.i18n[currentLang].title;
+      document.getElementById("modal-main-img").src = imgs[currentSlideIndex];
+      document.getElementById("modal-slide-counter").textContent = `${currentSlideIndex + 1} / ${imgs.length}`;
+
+      document.getElementById("modal-collage").innerHTML = imgs.map((src, idx) => `
+        <button onclick="setSlide(${idx})" class="rounded-xl overflow-hidden border-2 ${idx === currentSlideIndex ? "border-[#22a855] ring-2 ring-[#a7f46a]" : "border-[#0c2a18] opacity-75 hover:opacity-100"} h-16 sm:h-20 cursor-pointer transition-all bg-[#eaf8ee]">
+          <img src="${src}" alt="${title} ${idx + 1}" onerror="this.src='https://placehold.co/300x200/eaf8ee/0c2a18?text=${idx + 1}'" class="w-full h-full object-cover" />
+        </button>
+      `).join("");
+    }
+
+    function setSlide(idx) {
+      currentSlideIndex = idx;
+      updateCarousel();
+    }
+
+    function nextSlide() {
+      if (!activeTrip) return;
+      currentSlideIndex = (currentSlideIndex + 1) % activeTrip.images.length;
+      updateCarousel();
+    }
+
+    function prevSlide() {
+      if (!activeTrip) return;
+      currentSlideIndex = (currentSlideIndex - 1 + activeTrip.images.length) % activeTrip.images.length;
+      updateCarousel();
+    }
+
+    function closeTripModal() {
+      document.getElementById("trip-modal").classList.add("hidden");
+    }
+
+    // Merkliste mit Direktzugriff
+    function toggleWishlist(tripId) {
+      if (wishlist.includes(tripId)) {
+        wishlist = wishlist.filter((id) => id !== tripId);
+      } else {
+        wishlist.push(tripId);
+      }
+      document.getElementById("wishlist-count").textContent = wishlist.length;
+      renderTrips();
+      updateModalSaveButton();
+      renderWishlistItems();
+    }
+
+    function updateModalSaveButton() {
+      if (!activeTrip) return;
+      const dict = translations[currentLang];
+      const btn = document.getElementById("modal-save-btn");
+      const isSaved = wishlist.includes(activeTrip.id);
+      btn.textContent = isSaved ? dict.saveBtnRemove : dict.saveBtnAdd;
+      btn.onclick = () => toggleWishlist(activeTrip.id);
+    }
+
+    function openWishlistModal() {
+      renderWishlistItems();
+      document.getElementById("wishlist-modal").classList.remove("hidden");
+    }
+
+    function closeWishlistModal() {
+      document.getElementById("wishlist-modal").classList.add("hidden");
+    }
+
+    function renderWishlistItems() {
+      const dict = translations[currentLang];
+      const container = document.getElementById("wishlist-items");
+      if (wishlist.length === 0) {
+        container.innerHTML = `<div class="bg-[#eaf8ee] border-2 border-[#0c2a18] rounded-2xl p-4 text-center text-sm font-bold">${dict.wishEmpty}</div>`;
+        return;
+      }
+
+      container.innerHTML = wishlist.map((id) => {
+        const trip = tripsData.find((t) => t.id === id);
+        if (!trip) return "";
+        const localized = trip.i18n[currentLang];
+        return `
+          <div class="bg-[#eaf8ee] border-2 border-[#0c2a18] rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-[#22a855]">${getCategoryBadgeText(trip.category)}</div>
+              <div class="font-bold text-base">${localized.title}</div>
+              <div class="text-xs text-[#0c2a18]/75">CHF ${trip.pricePerPerson}.– p.P. • ${trip.co2PerPerson} kg CO₂</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="closeWishlistModal(); openTripModal('${trip.id}')" class="ms-pill bg-[#0c2a18] text-[#a7f46a] px-3.5 py-1.5 text-xs font-bold cursor-pointer">
+                ${dict.wishOpen}
+              </button>
+              <button onclick="toggleWishlist('${trip.id}')" class="ms-pill bg-white px-2.5 py-1.5 text-xs font-bold cursor-pointer">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Persönliche Online-Beratung Modal
+    function openConsultModal() {
+      document.getElementById("consult-modal").classList.remove("hidden");
+    }
+
+    function closeConsultModal() {
+      document.getElementById("consult-modal").classList.add("hidden");
+    }
+
+    function submitConsultForm(e) {
+      e.preventDefault();
+      const name = document.getElementById("consult-name").value;
+      const persons = document.getElementById("consult-persons").value;
+      const budget = document.getElementById("consult-budget").value;
+      const notes = document.getElementById("consult-notes").value;
+
+      const subject = encodeURIComponent(`EcoTrip Premium Beratung: ${name} (${persons} Personen)`);
+      const body = encodeURIComponent(
+        `Hallo EcoTrip-Team,\n\nich möchte eine persönliche Online-Beratung anfragen:\n\n` +
+        `Name: ${name}\n` +
+        `Personenanzahl: ${persons}\n` +
+        `Budget: ${budget}\n` +
+        `Wunschziel & Ideen:\n${notes}\n\n` +
+        `Viele Grüsse,\n${name}`
+      );
+
+      window.location.href = `mailto:your.ecotrip@gmail.com?subject=${subject}&body=${body}`;
+      closeConsultModal();
+    }
+
+    // Initialisierung
+    setLanguage("de");
+  </script>
+</body>
+</html>
